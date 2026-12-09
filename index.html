@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>하자일까? 사진 판독기</title>
+<style>
+:root{--or:#EE7340;--or-d:#D95F2C;--or-l:#FFF1EA;--blue:#2E7BE0;--ink:#1E2125;--sub:#6B7178;--mute:#9AA0A6;--line:#E6E8EB;--gray:#F3F4F6;--gray2:#ECEEF1;
+--red:#E5484D;--red-l:#FDECEC;--green:#16A06A;--green-l:#E7F6EF;--amber:#E39A00;--amber-l:#FFF6E0;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#E9EBEE}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);font-size:15px;line-height:1.5;letter-spacing:-.2px}
+.app{max-width:480px;min-height:100vh;margin:0 auto;background:#fff;position:relative;padding-bottom:84px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:20;height:52px;display:flex;align-items:center;justify-content:center;background:#fff;border-bottom:1px solid var(--line)}
+.top h1{font-size:16px;font-weight:700;margin:0}
+.top .l,.top .r{position:absolute;top:0;height:52px;min-width:48px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.top .l{left:4px}.top .r{right:4px;font-size:14px;color:var(--sub);padding:0 10px}
+.pad{padding:18px 20px}
+.muted{color:var(--sub);font-size:13px}
+.small{font-size:12px;color:var(--mute)}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:52px;border-radius:12px;background:var(--or);color:#fff;font-weight:700;font-size:16px}
+.btn:active{background:var(--or-d)}
+.btn.gray{background:var(--gray2);color:var(--ink)}
+.btn.line{background:#fff;color:var(--or);border:1.5px solid var(--or)}
+.btn.blue{background:var(--blue)}
+.btn[disabled]{background:#D5D8DC;color:#fff}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.card{background:var(--gray);border-radius:var(--r);padding:16px}
+.chip{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px}
+.chip.on{border:1.5px solid var(--ink);font-weight:700}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.badge{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.v-하자{background:var(--red-l);color:var(--red)}
+.v-하자아님{background:var(--green-l);color:var(--green)}
+.v-확인필요{background:var(--amber-l);color:#B07400}
+.v-판단불가{background:var(--gray2);color:var(--sub)}
+.sec-t{font-size:17px;font-weight:700;margin:0 0 10px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:rgba(30,33,37,.92);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:99;max-width:88vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.ext::after{content:"↗";font-size:.85em;margin-left:3px;opacity:.75}
+</style>
+<style>
+/* 홈 */
+.hero{padding:20px 20px 6px}
+.hero .now{font-size:13px;color:var(--sub)}
+.hero .now b{color:var(--or)}
+.hero h2{font-size:22px;line-height:1.35;margin:6px 0 0;font-weight:800}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 20px 4px}
+.tile{border-radius:var(--r);padding:16px 14px;min-height:118px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.tile b{font-size:16px;line-height:1.3;white-space:nowrap}
+.tile span{font-size:12px;opacity:.9}
+.tile .go{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.28);display:inline-flex;align-items:center;justify-content:center;font-size:14px;margin-left:4px}
+.t-or{background:var(--or)}.t-blue{background:var(--blue)}
+.notice{margin:12px 20px 0;display:flex;align-items:center;gap:8px;background:var(--gray);border-radius:12px;padding:13px 14px;font-size:14px;width:calc(100% - 40px);text-align:left}
+.notice .ar{margin-left:auto;color:var(--mute)}
+.howto{margin:20px 20px 0}
+.howto ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.howto li{counter-increment:s;display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.howto li:last-child{border:0}
+.howto li::before{content:counter(s);flex:0 0 22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.legend{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.legend div{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--sub)}
+.legend .badge{flex:0 0 auto}
+.hist{margin:22px 20px 0}
+.hrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.hrow img{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--gray)}
+.hrow .tx{flex:1;min-width:0}
+.hrow .tx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot{margin:26px 20px 0;font-size:12px;color:var(--mute);line-height:1.6}
+
+/* 등록(판독) 폼 — 채들 A/S 등록 화면 구성 */
+.info{display:flex;gap:10px;align-items:center;background:#3B3F45;color:#fff;border-radius:12px;padding:12px 14px;font-size:13px;margin:14px 20px 0}
+.info i{font-style:normal;font-size:20px}
+.step{display:flex;align-items:center;gap:10px;width:100%;padding:16px 20px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.num{flex:0 0 22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.step .val{margin-left:auto;color:var(--or);font-weight:700;font-size:14px}
+.step .val.empty{color:var(--mute);font-weight:400}
+.step .chev{color:var(--mute);font-size:16px;transform:rotate(90deg);display:inline-block;width:14px;text-align:center}
+.box{border:1.5px solid #F3B9A0;border-radius:12px;margin:10px 20px 0;padding:12px}
+.help{font-size:13px;color:var(--sub);background:var(--or-l);border-radius:10px;padding:10px 12px;margin:10px 20px 0;line-height:1.55}
+.help a,.help button{color:var(--or-d);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph{position:relative;aspect-ratio:4/3;border-radius:10px;background:#4A4F56;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .cam{font-size:22px}
+.ph .x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:13px;z-index:3}
+.ph .mk{position:absolute;left:6px;bottom:6px;z-index:3;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px 7px;border-radius:6px}
+.ph .rect{position:absolute;border:2px solid #FF3B30;z-index:2;pointer-events:none}
+textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:14px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--or);outline-offset:-1px}
+.bottombar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom));z-index:30}
+
+/* 하단 탭 */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:30}
+.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--mute)}
+.tabbar button i{font-style:normal;font-size:20px;filter:grayscale(1);opacity:.6}
+.tabbar button.on{color:var(--ink);font-weight:700}
+.tabbar button.on i{filter:none;opacity:1}
+
+/* 시트 */
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none}
+.dim.show{display:block}
+.sheet{position:fixed;left:50%;transform:translate(-50%,100%);bottom:0;width:100%;max-width:480px;background:#fff;border-radius:18px 18px 0 0;z-index:51;transition:transform .22s ease;max-height:86vh;overflow:auto;padding:8px 20px calc(18px + env(safe-area-inset-bottom))}
+.sheet.show{transform:translate(-50%,0)}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 12px}
+.sheet h3{font-size:17px;margin:0 0 4px;text-align:center}
+.sheet .sub{font-size:13px;color:var(--sub);text-align:center;margin-bottom:14px}
+.kindbtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:#fff}
+.kindbtn i{font-style:normal;font-size:22px}
+.kindbtn.on{border:1.5px solid var(--ink);font-weight:700}
+input[type=text],input[type=password]{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;width:100%;text-align:left}
+.radio.on{border:1.5px solid var(--or);background:var(--or-l)}
+
+/* 점검 부분 표시 */
+.marker{position:fixed;inset:0;background:#111;z-index:60;display:none;flex-direction:column}
+.marker.show{display:flex}
+.marker .mtop{height:52px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;position:relative}
+.marker .stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;touch-action:none}
+.marker .wrap{position:relative;line-height:0}
+.marker .wrap img{max-width:100vw;max-height:calc(100vh - 170px);user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
+.marker .rect{position:absolute;border:3px solid #FF3B30;box-shadow:0 0 0 2000px rgba(0,0,0,.25)}
+.marker .hint{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:5px 10px;border-radius:6px}
+.marker .mbot{display:flex;gap:10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:#fff}
+
+/* 판독 중 */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 24px 20px}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--or-l);border-top-color:var(--or);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading h2{font-size:18px;margin:20px 0 6px}
+.tips{margin:26px 20px 0;background:var(--gray);border-radius:12px;padding:14px 16px;font-size:13px;color:var(--sub)}
+
+/* 결과 */
+.verdict{margin:16px 20px 0;border-radius:16px;padding:20px;text-align:center}
+.verdict .ic{font-size:40px;line-height:1}
+.verdict h2{font-size:22px;margin:8px 0 4px}
+.verdict p{margin:0;font-size:15px}
+.vd-하자{background:var(--red-l)}.vd-하자 h2{color:var(--red)}
+.vd-하자아님{background:var(--green-l)}.vd-하자아님 h2{color:var(--green)}
+.vd-확인필요{background:var(--amber-l)}.vd-확인필요 h2{color:#B07400}
+.vd-판단불가{background:var(--gray)}
+.conf{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px;font-size:12px;color:var(--sub)}
+.conf .bar{width:120px;height:6px;border-radius:3px;background:rgba(0,0,0,.08);overflow:hidden}
+.conf .bar i{display:block;height:100%;background:var(--ink)}
+.shot{position:relative;margin:14px 20px 0;border-radius:12px;overflow:hidden;line-height:0;background:#000}
+.shot img{width:100%}
+.shot .fb{position:absolute;border:2.5px solid #FFD400;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.shot .fb span{position:absolute;left:-2px;top:-24px;background:#FFD400;color:#111;font-size:11px;font-weight:700;line-height:1;padding:5px 6px;border-radius:4px 4px 4px 0;white-space:nowrap}
+.blk{margin:18px 20px 0}
+.blk h3{font-size:15px;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.blk p{margin:0;font-size:14px;color:#33373C}
+.find{display:flex;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.find:last-child{border:0}
+.find b{flex:0 0 auto}
+.case{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;background:#fff}
+.case .h{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.case .h b{font-size:14px}
+.case p{margin:6px 0 0;font-size:13px;color:var(--sub)}
+.case .more{display:block;margin-top:8px;font-size:13px;color:var(--or-d);font-weight:700}
+.basis{font-size:12px;color:var(--sub);background:var(--gray);border-radius:10px;padding:10px 12px;margin-top:6px}
+.basis b{color:var(--ink)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ===== 홈 ===== -->
+<section id="v-home">
+  <header class="top"><h1>하자일까? 사진 판독기</h1><button class="r" onclick="openSettings()" aria-label="설정">⚙ 설정</button></header>
+  <div class="hero">
+    <div class="now" id="dday"></div>
+    <h2>찍어 올리면<br>하자인지 같이 봐 드려요</h2>
+  </div>
+  <div class="tiles">
+    <button class="tile t-or" onclick="go('form')"><b>하자 판독하기<span class="go">›</span></b><span>사진 올리고<br>하자인지 판정 받기</span></button>
+    <button class="tile t-blue" onclick="openGuide()"><b>하자 찾는 법<span class="go">↗</span></b><span>어디를 어떻게 볼지<br>새 창으로 열려요</span></button>
+  </div>
+  <button class="notice" onclick="openGuide('notice')">📢 <span>시공사가 안내한 <b>하자로 잘못 접수되는 12가지</b></span><span class="ar ext"></span></button>
+  <button class="notice" onclick="openGuide('law')">📜 <span><b>누가·언제까지</b> 고쳐 주나요? 어디에 항의하나요?</span><span class="ar ext"></span></button>
+
+  <div class="howto">
+    <h3 class="sec-t">이렇게 쓰세요</h3>
+    <ol>
+      <li><span>어디(<b>공간·위치</b>)의 무엇(<b>종류</b>)인지 고릅니다. 모르면 비워 둬도 돼요.</span></li>
+      <li><span>문제 부분을 <b>가까이서 1장</b>, 어디인지 알 수 있게 <b>멀리서 1장</b> 찍어요. 사진을 누르면 빨간 네모로 표시할 수 있어요.</span></li>
+      <li><span>판정을 보고, 하자면 <b>접수 문장을 복사</b>해 호반 채들 앱 A/S 등록에 붙여 넣어요.</span></li>
+    </ol>
+  </div>
+
+  <div class="howto">
+    <h3 class="sec-t">판정은 이렇게 나와요</h3>
+    <div class="legend">
+      <div><span class="badge v-하자">하자</span><span>기준상 고쳐 달라고 할 수 있어요. 접수하세요.</span></div>
+      <div><span class="badge v-확인필요">확인필요</span><span>사진만으론 애매해요. 알려 주는 방법으로 직접 확인해 보세요.</span></div>
+      <div><span class="badge v-하자아님">하자아님</span><span>시공 방식상 정상이거나 입주 때 해결돼요. 그래도 애매하면 접수하세요.</span></div>
+      <div><span class="badge v-판단불가">판단불가</span><span>사진이 흐리거나 대상이 안 보여요. 다시 찍어 주세요.</span></div>
+    </div>
+  </div>
+
+  <div class="hist">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 class="sec-t" style="margin:0">최근 판독</h3><button class="muted" onclick="go('hist')">더보기 ›</button></div>
+    <div id="homeHist"></div>
+  </div>
+
+  <p class="foot">입주예정자가 만든 <b>비공식 참고 도구</b>예요. 시공사(호반)의 공식 앱·판정이 아닙니다. 최종 판단은 시공사 확인 또는 국토교통부 하자심사·분쟁조정위원회 기준을 따릅니다. 기준: 공동주택 하자의 조사, 보수비용 산정 및 하자판정기준(국토교통부 고시), 2BL 사전방문 안내문 '세대 점검 시 유의사항'.</p>
+</section>
+
+<!-- ===== 판독 등록 ===== -->
+<section id="v-form" hidden>
+  <header class="top"><button class="l" onclick="go('home')" aria-label="뒤로">‹</button><h1>하자 판독 <span class="badge v-판단불가" style="height:20px;font-size:11px;vertical-align:2px">비공식</span></h1><button class="r" onclick="resetForm()">초기화</button></header>
+  <div class="info"><i>📷</i><span>문제 부분은 <b>가까이서 1장</b>, 위치는 <b>멀리서 1장</b>. 흐리면 판정이 어려워요.</span></div>
+
+  <button class="step" onclick="openPick('space')"><span class="num">1</span>공간<span class="val empty" id="valSpace">선택</span><span class="chev">›</span></button>
+  <div class="box" style="margin-top:0;border:0;padding:0"></div>
+  <button class="step" onclick="openPick('part')"><span class="num">2</span>위치<span class="val empty" id="valPart">선택</span><span class="chev">›</span></button>
+  <button class="step" onclick="openPick('kind')"><span class="num">3</span>종류<span class="val empty" id="valKind">모르면 비워 두세요</span><span class="chev">›</span></button>
+  <div class="help" id="kindHelp">무엇이 문제인지 모르겠다면 <button onclick="openGuide(S.kind?('k:'+S.kind):'')">🔍 하자 찾는 법(새 창)</button>에서 종류별로 어떤 게 하자인지 먼저 보세요.</div>
+
+  <div class="step" style="border:0;padding-bottom:6px"><span class="num">4</span>사진 <span class="small">(1장 이상)</span></div>
+  <div class="box" style="margin-top:0">
+    <div class="photos" id="photos"></div>
+    <p class="small" style="margin:10px 0 0">사진을 누르면 <b style="color:#FF3B30">빨간 네모로 점검 부분 표시</b>를 할 수 있어요. 표시한 곳을 AI가 중점으로 봐요.</p>
+  </div>
+  <input type="file" id="fileIn" accept="image/*" hidden>
+
+  <div class="step" style="border:0;padding-bottom:6px"><span class="num">5</span>메모 <span class="small">(선택)</span></div>
+  <div style="padding:0 20px"><textarea id="note" placeholder="예) 거실장 오른쪽 벽 도배지 이음새가 벌어졌어요."></textarea></div>
+  <div style="height:70px"></div>
+  <div class="bottombar">
+    <button class="btn" id="btnRun" onclick="runJudge()">판독하기</button>
+    <button class="muted" style="display:block;margin:8px auto 0;font-size:13px" onclick="openSelf()">AI 없이 사례 보고 <b>직접 고르기</b> ›</button>
+  </div>
+</section>
+
+<!-- ===== 직접 고르기 ===== -->
+<section id="v-self" hidden>
+  <header class="top"><button class="l" onclick="go('form')" aria-label="뒤로">‹</button><h1>사례 보고 직접 고르기</h1></header>
+  <div class="help" id="selfHelp" style="margin-top:14px"></div>
+  <div style="padding:12px 20px 0;display:flex;gap:6px;overflow-x:auto" id="selfKinds"></div>
+  <div style="padding:0 20px 20px" id="selfList"></div>
+</section>
+
+<!-- ===== 판독 중 ===== -->
+<section id="v-load" hidden>
+  <header class="top"><h1>판독 중</h1></header>
+  <div class="loading">
+    <div class="spin"></div>
+    <h2>AI가 사진을 살피고 있어요</h2>
+    <p class="muted" id="loadMsg">보통 5~40초 걸려요.</p>
+    <button class="btn gray" style="width:160px;height:44px;margin-top:18px;font-size:14px" onclick="cancelJudge()">취소</button>
+  </div>
+  <div class="tips" id="loadTip"></div>
+</section>
+
+<!-- ===== 결과 ===== -->
+<section id="v-result" hidden>
+  <header class="top"><button class="l" onclick="go('form')" aria-label="뒤로">‹</button><h1>판독 결과 <span class="badge v-판단불가" style="height:20px;font-size:11px;vertical-align:2px">비공식</span></h1><button class="r" onclick="newJudge()">새 판독</button></header>
+  <div id="resBody"></div>
+  <div style="height:20px"></div>
+</section>
+
+<!-- ===== 기록 ===== -->
+<section id="v-hist" hidden>
+  <header class="top"><button class="l" onclick="go('home')" aria-label="뒤로">‹</button><h1>판독 기록</h1><button class="r" onclick="clearHist()">전체 삭제</button></header>
+  <p class="small" style="padding:12px 20px 0;margin:0">기록과 사진 미리보기는 이 휴대폰에만 저장돼요.</p>
+  <div style="padding:0 20px" id="histList"></div>
+</section>
+
+</div>
+
+<!-- 하단 탭 -->
+<nav class="tabbar" id="tabbar">
+  <button data-t="home" onclick="go('home')"><i>🏠</i>홈</button>
+  <button data-t="form" onclick="go('form')"><i>📷</i>판독하기</button>
+  <button data-t="guide" onclick="openGuide()"><i>🔍</i>하자찾기↗</button>
+  <button data-t="hist" onclick="go('hist')"><i>🗂</i>기록</button>
+</nav>
+
+<!-- 선택 시트 -->
+<div class="dim" id="dim" onclick="closeSheets()"></div>
+<div class="sheet" id="pickSheet"><div class="grab"></div><h3 id="pickTitle"></h3><div class="sub" id="pickSub"></div><div id="pickBody"></div>
+  <button class="btn" style="margin-top:16px" onclick="closeSheets()">선택 완료</button></div>
+
+<!-- 설정 시트 -->
+<div class="sheet" id="setSheet"><div class="grab"></div><h3>AI 판독 설정</h3><div class="sub">AI 키가 없어도 '직접 고르기'로 쓸 수 있어요.</div>
+  <label class="muted" for="keyIn">Google Gemini API 키 (무료)</label>
+  <input type="password" id="keyIn" placeholder="AIza로 시작하는 키를 붙여 넣으세요" autocomplete="off" style="margin-top:6px">
+  <p class="small" style="margin:8px 0 0">발급: <a class="ext" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> 접속 → 구글 로그인 → 'API 키 만들기' → 복사. 키는 <b>이 창을 닫으면 지워지고</b>, 판독할 때 <b>Google에만</b> 보내져요. 다시 열면 한 번 더 붙여 넣어 주세요.</p>
+  <div style="margin-top:14px" class="muted">판독 방식</div>
+  <button class="radio" data-m="fast" onclick="setModel('fast')"><span>⚡</span><span><b>빠르게</b><br><span class="small">Gemini Flash · 보통 5~30초. 혼잡하면 다른 모델로 자동 전환</span></span></button>
+  <button class="radio" data-m="precise" onclick="setModel('precise')"><span>🔬</span><span><b>정밀하게</b><br><span class="small">Gemini Hydrogen · 30초~2분 반. 애매한 사진에</span></span></button>
+  <p class="small" style="margin:12px 0 0">사진은 판독할 때만 Google로 보내져요. 무료 키는 Google이 서비스 개선에 쓸 수 있으니 <b>사람 얼굴·서류·동호수 표지</b>는 찍히지 않게 해 주세요.</p>
+  <div class="row" style="margin-top:14px"><button class="btn gray" onclick="delKey()">키 지우기</button><button class="btn" onclick="saveKey()">저장</button></div>
+</div>
+
+<!-- 점검 부분 표시 -->
+<div class="marker" id="marker">
+  <div class="mtop">점검 부분 표시<button style="position:absolute;right:14px;color:#fff;font-size:13px" onclick="markClear()">지우기</button></div>
+  <div class="stage" id="mStage"><div class="wrap" id="mWrap"><img id="mImg" alt=""><div class="rect" id="mRect" hidden></div></div><div class="hint">손가락으로 끌어서 네모를 그리세요</div></div>
+  <div class="mbot"><button class="btn gray" onclick="markClose(false)">취소</button><button class="btn" onclick="markClose(true)">확인</button></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// 자동 생성(work/build.mjs) — 사례집: 안티그래비티 수집·까까팀장 검수 / 시공사 안내 12건: 안내문 원문 / 근거: 사전점검하자 DB
+window.BASIS = {"시공사안내":{"name":"2BL 사전방문 안내문 '세대 점검 시 유의사항' (시공사 배포)","text":"사전방문행사 때 하자로 잘못 접수되는 대표 사례로, 하자가 아닌 사항이니 점검 항목에서 제외해 달라고 안내된 내용."},"판정9":{"name":"하자판정기준 제9조(마감부위 균열 등)","text":"미장·도장·기타 마감부위의 균열·변색·들뜸·박리·박락·부식·탈락이 안전상·기능상·미관상 지장을 주면 하자. 조사는 육안·두들김(제46조⑤)."},"관리령37":{"name":"공동주택관리법 시행령 제37조(하자의 범위)","text":"공사상 잘못으로 인한 균열·처짐·비틀림·들뜸·침하·파손·붕괴·누수·누출·탈락, 작동 또는 기능불량, 부착·접지 또는 전선 연결 불량, 고사 및 입상 불량 등으로 안전상·기능상·미관상 지장을 초래할 정도의 결함."},"판정34":{"name":"하자판정기준 제34조(도배)","text":"도배지·시트지 들뜸·주름·이음부 벌어짐으로 미관상 지장이면 하자(봉투바름 특성상 들뜸은 제외)."},"공고":{"name":"2BL 입주자모집공고 유의사항","text":"2BL 모집공고 유의사항: 거실 아트월·주방 싱크대 하부·고정형 가구 하부 걸레받이 미시공, 드레스룸 옵션 선택 시 도배·걸레받이 미시공, 욕실장·거울 뒤·주방가구 후면·붙박이장 후면 별도 마감 미시공, 실외기실 배수구 미설치, 84B 대형팬트리 옵션 시 일부 Dead Space, 발코니·확장부위의 환기 부주의 결로는 하자보수 제외, 콘크리트 폭 0.3mm 이하 미세 균열은 하자 범위 제외. 공고와 다르게 시공됐거나 기능에 문제가 있으면 따로 판단."},"판정4":{"name":"하자판정기준 제4조(설계도서 적용기준)","text":"하자 여부는 사용검사를 받은 설계도서 기준. 단, 마감자재 품질은 입주자 모집공고·공급계약 당시 기준(변경승인·사전고지 등 예외)."},"판정35":{"name":"하자판정기준 제35조(바닥)","text":"바닥재 파손·들뜸·삐걱거림·벌어짐·단차·솟음은 하자. 바닥구조 두께 부족·측면 완충재 누락도 하자."},"판정10":{"name":"하자판정기준 제10조·별표2(누수)","text":"방수·비방수·창호 부위 누수는 하자. 육안·감촉 조사 원칙(제48조)."},"제보":{"name":"입주 선배·커뮤니티 제보 팁","text":"실제 사전점검 경험자가 공유한 확인 방법. 판정 근거는 함께 붙은 하자판정기준 조항을 따른다."},"판정18":{"name":"하자판정기준 제18조·제56조(타일)","text":"타일 균열·파손·탈락·들뜸·배부름·처짐은 하자. 들뜸은 고무망치로 두드려 소리로 조사. 벽타일 뒤채움 80% 미만이면 하자."},"판정20":{"name":"하자판정기준 제20조(바닥 배수물매)","text":"지하주차장·욕실·옥외 등 물 쓰는 곳에 물이 오래 고이거나 역물매면 하자(소량은 제외)."},"판정16":{"name":"하자판정기준 제16조(싱크대 하부·배면 마감)","text":"마감 표시가 있는데 안 했으면 미시공. 표시가 없더라도 별도 마감재나 미장·쇠흙손 마감조차 안 했으면 미시공하자."},"판정12":{"name":"하자판정기준 제12조(긴결재)","text":"벽에 튀어나온 폼타이 등 긴결재를 제거하지 않았거나 구멍 채움이 부족하면 하자."},"주택령53의2":{"name":"주택법 시행령 제53조의2(사전방문 결과 조치)","text":"중대한 하자는 ①구조안전상 심각한 위험 또는 생활에 안전상·기능상 심각한 지장을 주는 정도이고 ②사용검사권자(천안시)가 중대한 하자로 인정한 것(철근콘크리트 균열·철근 노출, 누수·누전·가스누출, 급수·배수·난방·소방·전기·조명 등의 기능·작동 불량 또는 파손, 안전난간·승강기 등). 중대한 하자는 사용검사 전까지, 그 밖의 하자는 전유부분 인도 전·공용부분 사용검사 전까지 조치. 조치계획은 사전방문 종료일부터 7일 이내 시에 제출하고 입주예정자에게 문서로 알림."},"판정22":{"name":"하자판정기준 제22조(창호 기능)","text":"틀·짝의 수직·수평·닫힘 불량으로 여닫기 어렵거나 기밀성이 현저히 떨어지면 하자. 바닥~천장 미서기·미닫이문 손잡이 미설치 하자. 문턱 없는 침실 여닫이문 하부 틈새 과다·모헤어 미설치 하자. 잠금장치 미설치·불량 하자."},"판정15":{"name":"하자판정기준 제15조(결로)","text":"단열공간 결로는 열화상·표면온도로 노점 이하 단열불량이면 하자. 창호 결로는 모헤어·풍지판 불량, 창틀 주위 우레탄폼 미충전, 창호 성능 미달이면 하자. 발코니 등 비난방공간 결로는 입주자 유지관리를 고려."},"판정25":{"name":"하자판정기준 제25조(환기·에어컨·후드)","text":"환풍기·에어컨·후드의 규격 상이, 작동·기능불량, 배관·배선 연결불량은 하자."},"판정21":{"name":"하자판정기준 제21조(목재 창호)","text":"욕실·세탁실 등 물 쓰는 곳 목재 문짝의 위·아래 마구리면을 래핑·페인트로 마감하지 않으면 미시공하자(반사경으로 확인, 제59조)."},"판정37":{"name":"하자판정기준 제37조(가구)","text":"주방·수납가구의 깨짐·들뜸·수직수평 불량·고정불량·개폐불량·이음매 처리불량은 하자."},"판정27":{"name":"하자판정기준 제27조(급배수 위생)","text":"위생기구 들뜸·탈락·파손·고정불량, 배관 연결부 누수는 하자. 토출량 세면기 3L/분 이하, 샤워·욕조·싱크 4L/분 이하, 급탕온도 설계의 80% 이하(기준 없으면 43℃ 미만), 녹물은 기능불량 하자."},"판정7":{"name":"하자판정기준 제7조(콘크리트 균열)","text":"균열 폭 0.3mm 이상이면 하자. 0.3mm 미만이라도 누수를 동반하거나, 철근 위치에 철근 방향으로 생기거나, 관통균열이면 하자."},"판정8":{"name":"하자판정기준 제8조(철근노출)","text":"콘크리트에 철근이 노출되면 하자."},"판정36":{"name":"하자판정기준 제36조(석재)","text":"석재·실링재 탈락·처짐·파손·균열·단차·오염·백화는 하자."},"판정11":{"name":"하자판정기준 제11조(신축줄눈)","text":"도면의 신축줄눈 미시공은 하자. 도면에 없으면 지하주차장 조절줄눈 간격 6m 이하, 폭 3mm 이상, 깊이 두께의 1/5 이상 / 옥상 간격 4m 이하(단열 방수 2.5m)."},"판정39":{"name":"하자판정기준 제39조(가전기기)","text":"설계상 설치 가전의 미시공·변경시공·파손·흠집·찌그러짐·작동·고정불량은 하자. 견본주택 사양 가전이 공간에 안 들어가거나 작동 불가해도 하자."},"판정2":{"name":"하자판정기준 제2조(미시공·변경시공)","text":"설계도서대로 시공하지 않으면 미시공하자, 설계도서보다 규격·성능·재질이 낮거나 저급 자재로 바꾸면 변경시공하자."},"판정24":{"name":"하자판정기준 제24조(조명설비)","text":"도면과 다른 규격, 점등 시 소음·타는 냄새·스파크·고장, 탈락, 스위치를 켜도 안 켜지는 결선불량은 하자."},"판정45":{"name":"하자판정기준 제45조(소방·가스·전기·난간 준용)","text":"스프링클러 헤드 NFSC 103 제10조, 감지기 NFSC 203, 가스 도시가스사업법 시행규칙 별표7, 전기 전기설비기술기준, 난간 주택건설기준 제18조를 준용."},"판정28":{"name":"하자판정기준 제28조(통신·홈네트워크)","text":"인터폰·월패드 규격 상이, 통화·화질 불량, 배선 불량은 하자."},"판정26":{"name":"하자판정기준 제26조(난방)","text":"거실·침실별로 난방 조절이 안 되면 하자(드레스룸·알파룸·욕실 등 부속공간은 도면대로면 제외)."},"판정13":{"name":"하자판정기준 제13조(관통부 마감)","text":"배관·배선 관통부를 밀실하게 채우지 않아 냄새·소음이 전달되면 하자. 방화구획 관통부는 피난·방화규칙 기준 미달 시 하자."}};
+window.CASES = [
+ {
+  "id": "notice-doorstop",
+  "kind": "문(현관문·방문·문틀)",
+  "name": "현관 방화문에 말발굽이 없어요",
+  "looks": "현관문 아래에 문을 열어 고정하는 말발굽(도어스토퍼)이 달려 있지 않다.",
+  "verdict": "하자아님",
+  "why": "현관문은 방화문이라 소방법상 항상 닫히는 구조여야 해서 건설사는 말발굽을 달지 않는다.",
+  "check": "문이 스스로 끝까지 닫히고 잠기는지만 확인한다. 안 닫히거나 쾅 닫히면 도어클로저 하자로 접수.",
+  "photo": "",
+  "basis": [
+   "시공사안내"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "notice-wallpaper-float",
+  "kind": "도배",
+  "name": "벽 도배지 가운데가 떠 있어요",
+  "looks": "벽 도배지 가운데를 누르면 쑥 들어가고 벽과 떠 있다. 가장자리는 붙어 있다.",
+  "verdict": "하자아님",
+  "why": "봉투바름 공법은 도배지 가장자리만 붙여서 가운데가 벽과 떠 있는 게 정상이다.",
+  "check": "가장자리·이음새가 벌어지거나, 주름·울음·찢김이 보이면 그건 하자로 접수한다.",
+  "photo": "",
+  "basis": [
+   "시공사안내"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "notice-tacker",
+  "kind": "벽·천장(도장·몰딩·석고)",
+  "name": "문틀·천장 몰딩에 작은 구멍이 있어요",
+  "looks": "목재 문틀이나 천장 몰딩에 바늘구멍 같은 작은 점이 줄지어 있다.",
+  "verdict": "하자아님",
+  "why": "문틀·몰딩을 고정하는 타카핀 자국이라 하자가 아니다.",
+  "check": "구멍이 크거나 핀이 튀어나왔거나, 몰딩이 벌어지고 들뜨면 하자로 접수한다.",
+  "photo": "",
+  "basis": [
+   "시공사안내"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "notice-outlet-off",
+  "kind": "전기·조명·통신",
+  "name": "콘센트에 전기가 안 들어와요",
+  "looks": "충전기를 꽂아도 충전이 안 되는 콘센트가 있다.",
+  "verdict": "확인필요",
+  "why": "네트워크(일괄소등) 스위치로 콘센트가 꺼져 있으면 전원이 안 들어올 수 있다.",
+  "check": "현관 일괄소등 스위치와 해당 방 스위치를 켠 뒤 다시 꽂아 본다. 그래도 안 되면 하자로 접수.",
+  "photo": "",
+  "basis": [
+   "시공사안내"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "notice-wallpad",
+  "kind": "전기·조명·통신",
+  "name": "월패드가 작동하지 않아요",
+  "looks": "주방·거실 벽의 월패드(홈네트워크 화면)가 꺼져 있거나 반응이 없다.",
+  "verdict": "하자아님",
+  "why": "월패드 등 기기류는 입주 전까지 시운전 예정이라 지금은 정상 작동하지 않을 수 있다.",
+  "check": "화면 깨짐·외관 파손은 지금 접수할 수 있다. 작동 여부는 입주 때 다시 확인.",
+  "photo": "",
+  "basis": [
+   "시공사안내"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "notice-basin-caulk",
+  "kind": "실리콘·코킹",
+  "name": "세면대와 벽타일 사이 틈에 코킹이 없어요",
+  "looks": "욕실 세면대가 벽타일과 맞닿는 부분에 실리콘 없이 틈이 보인다.",
+  "verdict": "하자아님",
+  "why": "곰팡이 발생 등 유지관리 이유로 이 부위는 일부러 코킹하지 않는다.",
+  "check": "세면대가 흔들리거나 벽에서 떨어졌으면 고정 불량으로 하자 접수.",
+  "photo": "",
+  "basis": [
+   "시공사안내"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "notice-vinyl-scratch",
+  "kind": "전기·조명·통신",
+  "name": "스위치·렌지후드 표면에 흠집이 있어요",
+  "looks": "네트워크 스위치·렌지후드 표면에 긁힌 자국이 보인다.",
+  "verdict": "확인필요",
+  "why": "기기 표면에 보양 비닐랩이 붙어 있어, 비닐 위 흠집일 수 있다.",
+  "check": "비닐 가장자리를 살짝 들어 본체에도 흠집이 있는지 확인한다. 본체 흠집이면 하자.",
+  "photo": "",
+  "basis": [
+   "시공사안내"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "notice-ac-remote",
+  "kind": "전기·조명·통신",
+  "name": "천장형 에어컨 리모컨이 없어요",
+  "looks": "시스템에어컨은 달려 있는데 리모컨이 보이지 않는다.",
+  "verdict": "하자아님",
+  "why": "리모컨은 입주할 때 지급한다.",
+  "check": "",
+  "photo": "",
+  "basis": [
+   "시공사안내"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "notice-light-off",
+  "kind": "전기·조명·통신",
+  "name": "전등이 안 켜져요",
+  "looks": "방 스위치를 눌러도 천장 전등이 켜지지 않는다.",
+  "verdict": "확인필요",
+  "why": "현관 일괄소등 스위치가 꺼져 있으면 전등이 켜지지 않는다.",
+  "check": "현관 일괄소등 스위치를 켠 뒤 방 스위치를 다시 누른다. 그래도 안 켜지면 하자로 접수.",
+  "photo": "",
+  "basis": [
+   "시공사안내"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "notice-supplied",
+  "kind": "설비(수전·배수·욕실기구·환기·난방)",
+  "name": "욕실 청소솔·비데·욕조마개 등이 없어요",
+  "looks": "욕실 청소솔, 비데, 가구 악세사리, 욕조 마개, 리모컨류가 비어 있다.",
+  "verdict": "하자아님",
+  "why": "분실 위험이 있는 품목이라 입주할 때 지급·설치한다.",
+  "check": "",
+  "photo": "",
+  "basis": [
+   "시공사안내"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "notice-protect-film",
+  "kind": "가구(주방·붙박이장·신발장)",
+  "name": "보양지(보호 비닐)를 안 떼어 줘요",
+  "looks": "가전·현관방화문에 보호 비닐이나 보양지가 붙은 채로 있다.",
+  "verdict": "하자아님",
+  "why": "세대 가전과 현관방화문 보양지는 파손 우려로 입주 때 입주민이 직접 뗀다.",
+  "check": "보양지가 찢긴 곳 아래 표면에 찍힘·긁힘이 보이면 그 부분은 하자로 접수.",
+  "photo": "",
+  "basis": [
+   "시공사안내"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "notice-screen",
+  "kind": "창호(창문·샷시·방충망)",
+  "name": "방충망이 없어요",
+  "looks": "창문에 방충망이 끼워져 있지 않다.",
+  "verdict": "하자아님",
+  "why": "파손·오염 우려로 방충망은 입주 전에 설치할 예정이다.",
+  "check": "방충망 레일이 휘었거나 깨졌는지는 지금 확인할 수 있다.",
+  "photo": "",
+  "basis": [
+   "시공사안내"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "crack-finish-paint",
+  "kind": "벽·천장(도장·몰딩·석고)",
+  "name": "도장·미장 벽이나 천장에 금이 갔어요",
+  "looks": "페인트·미장으로 마감한 벽·천장(발코니·계단실 등)에 가는 금이 보인다.",
+  "verdict": "하자",
+  "why": "미장·도장 마감 균열은 폭 기준이 아니라 미관상·기능상 지장을 주면 하자다(콘크리트 0.3mm 기준과 다름).",
+  "check": "눈에 띄는 금이면 위치를 표시해 접수한다. 물기가 있거나 계속 길어지면 누수·구조 점검도 요청한다.",
+  "photo": "균열 전체가 나오게 1장, 자나 카드를 옆에 대고 가까이 1장 찍는다.",
+  "basis": [
+   "판정9",
+   "관리령37"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "wallpaper-seam-gap",
+  "kind": "도배",
+  "name": "도배지 이음새가 벌어졌어요",
+  "looks": "벽면 도배지 세로 이음매 사이로 하얀 바탕지가 길게 비쳐 보인다. 특히 난방기 주변이나 창가 벽에서 잘 나타난다.",
+  "verdict": "하자",
+  "why": "도배지 이음부 벌어짐으로 미관상 지장을 주면 하자에 해당한다.",
+  "check": "벽에서 50cm 떨어져 손전등을 벽면과 나란히 비춰 이음선 전체를 본다. 손톱으로 살짝 만져 틈과 풀 자국을 확인한다.",
+  "photo": "틈이 보이는 가까이 1장과 벽면 전체 위치가 나온 멀리 1장을 나란히 찍는다.",
+  "basis": [
+   "판정34",
+   "관리령37"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "wallpaper-corner-peel",
+  "kind": "도배",
+  "name": "모서리나 천장 끝 도배지가 들떴어요",
+  "looks": "천장 몰딩 아래나 벽 모서리, 콘센트 주변 도배지 끝이 말려 올라가 있다. 안쪽 석고보드나 바탕지가 드러난다.",
+  "verdict": "하자",
+  "why": "가장자리 들뜸은 접착 불량으로 점차 넓어지며 미관상 지장을 주는 하자다.",
+  "check": "손전등을 비스듬히 비춰 들뜬 모서리와 커튼박스 안쪽 끝을 살핀다. 살짝 만져 풀이 안 묻어 떨어지는지 본다.",
+  "photo": "말려 올라간 끝부분 가까이 1장과 어느 벽 모서리인지 알 수 있게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정34",
+   "관리령37"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "wallpaper-wrinkle-crease",
+  "kind": "도배",
+  "name": "도배지에 주름이나 우는 자국이 졌어요",
+  "looks": "도배지 표면에 사선이나 가로로 구겨진 주름 줄이 길게 잡혀 있다. 문틀 위나 코너 부위에 특히 많다.",
+  "verdict": "하자",
+  "why": "도배지 시공 시 장력 불량으로 생긴 주름이 미관을 해치면 하자다.",
+  "check": "손전등을 벽과 나란히 비추는 측광으로 그림자가 지는 주름을 찾는다. 창빛이 비스듬히 드는 각도에서 확인한다.",
+  "photo": "손전등을 옆에서 비춘 상태로 주름 가까이 1장과 벽면 전체 1장을 찍는다.",
+  "basis": [
+   "판정34"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "wallpaper-tear-stain",
+  "kind": "도배",
+  "name": "도배지가 찢어지거나 오염이 묻었어요",
+  "looks": "도배지 표면이 날카롭게 찢어졌거나 누런 풀 자국, 검은 얼룩이 묻어 있다. 주로 스위치가 달린 벽이나 모서리에 있다.",
+  "verdict": "하자",
+  "why": "공사 중 파손이나 지워지지 않는 오염으로 미관상 지장을 주면 하자다.",
+  "check": "물티슈가 아닌 마른 휴지로 살짝 대어 먼지인지 풀·얼룩인지 살핀다. 찢어진 자리는 밑지가 보이는지 본다.",
+  "photo": "자나 동전을 찢김·오염 옆에 대고 가까이 1장, 벽 위치를 알 수 있게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정34",
+   "관리령37"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "wallpaper-dressroom-missing",
+  "kind": "도배",
+  "name": "드레스룸 옵션 벽에 도배·걸레받이가 없어요",
+  "looks": "드레스룸 시스템 선반 뒤쪽과 옆 벽이 도배지 없이 석고보드나 페인트 상태다. 걸레받이도 보이지 않는다.",
+  "verdict": "하자아님",
+  "why": "모집공고에 '드레스룸 옵션선택시 도배 및 걸레받이 미시공 됨'으로 안내돼 있다. 옵션을 안 골랐는데 없으면 하자다.",
+  "check": "드레스룸 옵션 선택 세대인지 계약서를 확인한다. 선반이 없는 일반 벽면이라면 도배 여부를 따로 본다.",
+  "photo": "도배 누락이 의심되는 비옵션 벽면이면 방 전체가 보이게 멀리 1장을 찍는다.",
+  "basis": [
+   "공고",
+   "판정4"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "wallpaper-pattern-mismatch",
+  "kind": "도배",
+  "name": "도배지 무늬나 색이 옆 폭과 달라요",
+  "looks": "같은 벽면인데 도배지 세로 폭을 경계로 무늬 높이가 어긋나거나 색감이 약간 달라 보인다.",
+  "verdict": "확인필요",
+  "why": "무늬맞춤 불량이나 이색이 뚜렷해 미관상 지장을 주면 하자다. 빛 반사에 따른 착시인지 구분해야 한다.",
+  "check": "방 불을 켜고 커튼을 친 뒤 정면과 측면에서 본다. 무늬가 어긋나거나 색 차이가 분명히 보이면 하자다.",
+  "photo": "경계선이 가운데 오게 정면에서 가까이 1장, 방 전체 벽면이 보이게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정34",
+   "관리령37"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "floor-dent-scratch",
+  "kind": "바닥(마루·걸레받이)",
+  "name": "마루가 찍히거나 길게 긁혔어요",
+  "looks": "강마루 표면 코팅이 벗겨져 속 나무가 보이거나 둥글게 패인 자국이 있다. 거실 창가와 주방 동선에 많다.",
+  "verdict": "하자",
+  "why": "바닥재 파손·긁힘으로 기능과 미관을 해치면 하자다.",
+  "check": "바닥에 낮게 앉아 창빛 반사로 찍힘과 본드 얼룩을 찾는다. 손톱으로 긁어 표면이 패여 걸리는지 만져 본다.",
+  "photo": "찍힌 자국 옆에 동전이나 자를 대고 가까이 1장, 방 안 위치가 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정35"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "floor-squeak-sink",
+  "kind": "바닥(마루·걸레받이)",
+  "name": "마루를 밟으면 삐걱거리거나 꺼져요",
+  "looks": "겉보기에는 멀쩡해 보이지만 발로 밟으면 마루판이 아래로 살짝 들어간다. 밟을 때마다 삐걱 소리가 난다.",
+  "verdict": "하자",
+  "why": "바닥재 들뜸과 삐걱거림, 꺼짐은 시공 불량으로 인한 하자다.",
+  "check": "양말을 신고 벽 가장자리와 문 앞을 체중을 실어 밟아 본다. 소리가 나거나 발밑이 꺼지는 느낌이 있으면 하자다.",
+  "photo": "꺼지는 자리 바닥에 포스트잇을 붙이고 밟은 상태 또는 줄자를 댄 사진 1장과 전체 1장을 찍는다.",
+  "basis": [
+   "판정35"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "floor-gap-step",
+  "kind": "바닥(마루·걸레받이)",
+  "name": "마루 이음새가 벌어지거나 턱이 졌어요",
+  "looks": "마루판과 마루판 사이가 벌어져 까만 틈이 생겼거나 한쪽이 위로 솟아 있다. 양말이나 발끝에 턱이 걸린다.",
+  "verdict": "하자",
+  "why": "바닥재 벌어짐·단차·솟음은 보행 안전과 미관을 해치는 하자다.",
+  "check": "신용카드 모서리를 이음새 틈에 끼워 보고 턱을 손으로 쓸어 본다. 걸리거나 카드가 들어가면 접수한다.",
+  "photo": "카드나 자를 틈·단차에 댄 가까이 1장과 해당 방 바닥 전체 1장을 찍는다.",
+  "basis": [
+   "판정35"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "floor-bath-discolor",
+  "kind": "바닥(마루·걸레받이)",
+  "name": "욕실 문 앞 마루가 검게 변색됐어요",
+  "looks": "욕실 문턱 바로 바깥쪽 마루 끝부분이 물먹은 것처럼 검고 어둡게 변해 있다. 표면이 살짝 부풀어 보이기도 한다.",
+  "verdict": "확인필요",
+  "why": "욕실에서 물이 넘어온 흔적일 수 있다. 실제 물기·들뜸이 있으면 누수 하자이고, 단순 얼룩이면 청소 요청이다.",
+  "check": "변색된 마루를 손가락으로 눌러 들뜸과 물기를 만져 본다. 욕실 문틀 하부 실리콘 틈도 함께 살핀다.",
+  "photo": "변색 부위 가까이 1장과 욕실 문턱이 함께 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정10",
+   "관리령37"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "baseboard-gap-loose",
+  "kind": "바닥(마루·걸레받이)",
+  "name": "걸레받이가 벽에서 들뜨고 벌어졌어요",
+  "looks": "벽 아랫부분 걸레받이 상단에 틈이 벌어져 그림자가 진다. 모서리 맞닿는 부분 이음매가 벌어지기도 한다.",
+  "verdict": "하자",
+  "why": "걸레받이 들뜸·벌어짐·탈락은 마감 부위 하자에 해당한다.",
+  "check": "문틀 옆 짧은 구간과 붙박이장 옆 모서리 걸레받이를 손으로 눌러 본다. 덜컹거리거나 틈이 크면 하자다.",
+  "photo": "들뜬 틈에 명함이나 카드를 살짝 대고 가까이 1장, 벽 전체 위치 1장을 찍는다.",
+  "basis": [
+   "판정9",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "baseboard-sink-missing",
+  "kind": "바닥(마루·걸레받이)",
+  "name": "싱크대·붙박이장·아트월 아래 걸레받이가 없어요",
+  "looks": "거실 아트월 벽면 하단이나 싱크대, 붙박이장 아래쪽 바닥 경계에 일반 걸레받이가 시공돼 있지 않다.",
+  "verdict": "하자아님",
+  "why": "모집공고에 '거실 아트월은 걸레받이 미시공', '주방 싱크대 하부, 고정형 가구 하부는 걸레받이 미시공'으로 안내돼 있다.",
+  "check": "일반 도배 벽면이 아니라 아트월이나 고정가구 하부가 맞는지 본다. 일반 벽인데 빠졌다면 하자다.",
+  "photo": "접수 전 공고 해당 부위인지 확인하고, 일반 벽 누락이면 벽 전체가 나오게 1장을 찍는다.",
+  "basis": [
+   "공고",
+   "판정9"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "floor-minor-color",
+  "kind": "바닥(마루·걸레받이)",
+  "name": "마루 판마다 무늬와 색이 조금 달라요",
+  "looks": "인접한 마루판끼리 옹이 모양이나 나무결 톤이 조금씩 다르게 깔려 있다. 일부 판만 유독 진하거나 어둡다.",
+  "verdict": "확인필요",
+  "why": "목재 무늬 차이는 자연 현상일 수 있다. 다만 다른 자재를 섞어 쓰거나 심한 변색이면 하자다.",
+  "check": "햇빛 탓이 아닌지 커튼을 치고 방 불을 켠 뒤 본다. 찍힘·물자국이나 아예 다른 색 판이 섞였다면 하자다.",
+  "photo": "색이 다른 판과 옆 판이 함께 나오게 위에서 1장, 방 전체 1장을 찍는다.",
+  "basis": [
+   "판정35",
+   "관리령37"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "tile-crack-chip",
+  "kind": "타일",
+  "name": "벽이나 바닥 타일에 금이 가고 깨졌어요",
+  "looks": "타일 표면에 실금이나 대각선 금이 가 있고 모서리가 떨어져 나갔다. 수건걸이나 코너 주변에서 자주 보인다.",
+  "verdict": "하자",
+  "why": "타일의 균열과 파손은 물 스밈과 안전사고 우려가 있는 명백한 하자다.",
+  "check": "손전등을 비춰 얇은 실금을 찾고 손끝으로 만져 날카로운 깨짐이 있는지 확인한다. 특히 모서리와 배관 주변을 본다.",
+  "photo": "자나 동전을 금·깨짐 옆에 대고 가까이 1장, 타일 몇 장이 함께 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정18"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "tile-hollow-sound",
+  "kind": "타일",
+  "name": "타일을 두드리니 통통 빈 소리가 나요",
+  "looks": "겉보기에는 멀쩡하지만 타일 중앙이나 모서리를 두드리면 다른 곳과 달리 맑고 가벼운 빈 소리가 난다.",
+  "verdict": "하자",
+  "why": "타일 들뜸과 뒤채움 80% 미만은 타일 탈락으로 이어질 수 있는 하자다.",
+  "check": "고무망치나 동전으로 현관·욕실 타일을 하나씩 살살 두드려 소리를 비교한다. 수전과 수건걸이 주변을 집중해서 본다.",
+  "photo": "빈 소리가 나는 타일에 포스트잇으로 표시한 뒤 가까이 1장과 벽·바닥 전체 1장을 찍는다.",
+  "basis": [
+   "판정18",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "tile-lippage-step",
+  "kind": "타일",
+  "name": "타일 모서리 높이가 안 맞아 턱이 졌어요",
+  "looks": "맞닿은 두 타일의 경계면 높이가 달라 한쪽 모서리가 튀어나와 보인다. 빛을 비추면 경계에 그림자가 진다.",
+  "verdict": "하자",
+  "why": "타일 간 단차와 처짐으로 미관이나 보행 안전에 지장을 주면 하자다.",
+  "check": "타일 경계를 손바닥으로 쓸어 보거나 신분증 모서리를 대어 단차 크기를 확인한다. 발에 걸리면 바로 접수한다.",
+  "photo": "단차 부위에 카드나 동전을 세워 가까이 1장, 주변 타일과 함께 멀리 1장을 찍는다.",
+  "basis": [
+   "판정18",
+   "관리령37"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "tile-grout-missing",
+  "kind": "타일",
+  "name": "타일 사이 줄눈이 빠지고 구멍이 났어요",
+  "looks": "타일과 타일 사이 메지(줄눈)가 채워지지 않아 작은 구멍이나 빈 틈이 보인다. 욕실 구석이나 현관 모서리에 많다.",
+  "verdict": "하자",
+  "why": "줄눈 탈락과 미충전 틈은 물 스밈과 오염의 원인이 되는 타일 하자다.",
+  "check": "눈높이를 낮춰 바닥과 벽 코너 줄눈을 쭉 훑어본다. 이쑤시개나 손톱이 들어갈 만큼 비어 있으면 하자다.",
+  "photo": "구멍 난 줄눈에 동전이나 자를 대고 가까이 1장, 전체 위치가 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정18"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "tile-hidden-missing",
+  "kind": "타일",
+  "name": "욕실장·거울·주방가구 뒤 벽에 타일이 없어요",
+  "looks": "욕실장·거울이나 주방 상·하부장을 열었을 때 뒤쪽 벽이 타일 없이 마감돼 있다.",
+  "verdict": "하자아님",
+  "why": "모집공고에 욕실장·거울 뒤, 주방가구 후면 등 가려지는 면은 별도 마감재를 시공하지 않는다고 안내돼 있다.",
+  "check": "가구가 덮는 면이 맞는지 본다. 가구 밖으로 드러난 벽면이 비어 있다면 하자다.",
+  "photo": "비노출면은 정상이며, 노출된 벽에 타일이 빠졌을 때만 가까이 1장과 멀리 1장을 찍는다.",
+  "basis": [
+   "공고",
+   "판정4"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "tile-balcony-pond",
+  "kind": "타일",
+  "name": "발코니·욕실 타일 바닥에 물이 고여요",
+  "looks": "바닥에 물을 뿌렸을 때 배수구로 빠지지 않고 구석이나 문턱 앞에 넓게 웅덩이가 남는다.",
+  "verdict": "하자",
+  "why": "물 쓰는 바닥의 역물매나 장시간 물고임은 배수 기능 불량으로 하자다.",
+  "check": "배수구가 있는 바닥에만 물 1L 이하를 구석에 부어 배수구 쪽으로 흐르는지 본다. 배수구 없는 실외기실에는 붓지 않는다.",
+  "photo": "고인 물 위에 동전이나 자를 놓아 깊이를 가늠하게 가까이 1장, 배수구와 함께 멀리 1장을 찍는다.",
+  "basis": [
+   "판정20",
+   "판정18"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "tile-grout-color",
+  "kind": "타일",
+  "name": "타일 줄눈 색이 군데군데 조금 달라요",
+  "looks": "같은 욕실이나 현관 바닥인데 일부 구간의 줄눈 색이 주변보다 더 하얗거나 어둡게 얼룩져 보인다.",
+  "verdict": "확인필요",
+  "why": "백화나 오염, 다른 색 줄눈 혼용으로 미관을 심하게 해치면 하자다. 단순 먼지나 물기 때문인지 확인해야 한다.",
+  "check": "마른 천으로 닦아 먼지인지 보고, 물기가 마른 뒤에도 뚜렷한 이색이나 하얀 가루가 돋으면 하자다.",
+  "photo": "색이 다른 줄눈 경계가 나오게 가까이 1장, 바닥 전체 톤이 보이게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정18",
+   "관리령37"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "wall-molding-gap",
+  "kind": "벽·천장(도장·몰딩·석고)",
+  "name": "천장 몰딩 이음새가 벌어지고 금이 갔어요",
+  "looks": "천장 몰딩이 만나는 모서리나 일자 이음매가 벌어져 틈이 생겼다. 하얀 퍼티나 실리콘이 갈라져 있기도 한다.",
+  "verdict": "하자",
+  "why": "몰딩 이음부 벌어짐·들뜸·크랙은 마감 부위 하자에 해당한다.",
+  "check": "모든 방 천장 모서리를 올려다보며 빛이 새거나 틈이 벌어진 곳을 찾는다. 우물천장 꺾인 면도 함께 본다.",
+  "photo": "벌어진 몰딩 모서리를 올려다보며 가까이 1장, 천장 전체 위치가 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정9"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "wall-paint-peel",
+  "kind": "벽·천장(도장·몰딩·석고)",
+  "name": "발코니 벽·천장 페인트가 벗겨지고 들떴어요",
+  "looks": "발코니나 실외기실, 계단실 벽 페인트가 비늘처럼 일어나거나 껍질째 떨어져 시멘트가 드러나 있다.",
+  "verdict": "하자",
+  "why": "도장 부위의 들뜸·박리·박락·변색은 마감 부위 하자에 해당한다.",
+  "check": "선홈통 뒤쪽 벽과 창 위 좁은 천장까지 손전등으로 비춰 본다. 손으로 살짝 문질러 가루나 껍질이 떨어지면 하자다.",
+  "photo": "벗겨진 도장 면 가까이 1장과 발코니 벽면 전체 위치가 보이게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정9",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "wall-putty-rough",
+  "kind": "벽·천장(도장·몰딩·석고)",
+  "name": "우물천장·벽 도장 면이 울퉁불퉁해 보여요",
+  "looks": "거실 우물천장 꺾인 면이나 발코니 벽면에 퍼티 덧바른 자국이 볼록하게 비치거나 결이 거칠어 보인다.",
+  "verdict": "확인필요",
+  "why": "도장·미장면 불균일이 미관상 지장을 줄 정도면 하자다. 사소한 마감 흔적은 판단이 갈릴 수 있다.",
+  "check": "조명을 켠 상태와 끈 상태에서 1m 거리로 본다. 퍼티 자국이나 크랙이 정면에서도 도드라져 보이면 하자다.",
+  "photo": "비뚤거나 울퉁불퉁한 면 가까이 1장, 거실 천장 전체가 보이게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정9"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "wall-sink-behind-raw",
+  "kind": "벽·천장(도장·몰딩·석고)",
+  "name": "싱크대 하부장 안쪽 벽이 맨 콘크리트예요",
+  "looks": "싱크대 아래 걸레받이나 점검구를 열었을 때 벽과 바닥이 타일이나 도배 없이 회색 콘크리트 면이다.",
+  "verdict": "확인필요",
+  "why": "싱크대 하부 타일 미시공은 공고상 정상이다. 단, 미장·쇠흙손 마감조차 안 해 먼지가 날리면 미시공 하자다.",
+  "check": "하부장 걸레받이를 빼고 손전등으로 바닥·벽을 비춘다. 손으로 만져 시멘트 가루가 심하게 묻어나고 거칠면 하자다.",
+  "photo": "하부장 안쪽 벽·바닥을 손전등으로 비춘 가까이 1장, 싱크대 하부 전체 1장을 찍는다.",
+  "basis": [
+   "판정16",
+   "공고"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "wall-formtie-protrude",
+  "kind": "벽·천장(도장·몰딩·석고)",
+  "name": "계단실·주차장 벽에 쇠막대나 구멍이 남았어요",
+  "looks": "콘크리트 벽면 밖으로 얇은 쇠붙이(폼타이)가 뾰족하게 튀어나와 있거나 둥근 구멍이 메워지지 않았다.",
+  "verdict": "하자",
+  "why": "긴결재를 제거하지 않았거나 구멍 채움이 부족하면 하자에 해당한다.",
+  "check": "계단실과 지하주차장 벽면을 지나며 튀어나온 쇠붙이나 미충전 구멍을 살핀다. 옷이나 손이 걸릴 위치면 바로 접수한다.",
+  "photo": "동전이나 자를 대고 가까이 1장, 계단실·주차장 위치가 보이게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정12"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "wall-ceiling-sag",
+  "kind": "벽·천장(도장·몰딩·석고)",
+  "name": "욕실 천장판이 처지거나 물 얼룩이 있어요",
+  "looks": "욕실 천장 돔이나 점검구 주변 판이 아래로 배부르게 처져 있거나 누런 물자국·얼룩이 번져 있다.",
+  "verdict": "하자",
+  "why": "천장 마감 처짐은 마감 하자이며, 물 얼룩은 상부 배관 누수 의심으로 중대한 하자 후보에 해당한다.",
+  "check": "변기·욕조에 올라서지 말고 손이 닿을 때만 점검구를 살짝 열어 본다. 안 닿으면 현장 담당자에게 열어 달라고 요청한다.",
+  "photo": "처짐·얼룩 가까이 1장과 욕실 천장 전체가 보이게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정9",
+   "판정10",
+   "주택령53의2"
+  ],
+  "serious": 1
+ },
+ {
+  "id": "window-lock-broken",
+  "kind": "창호(창문·샷시·방충망)",
+  "name": "창문 잠금장치가 안 잠기거나 헐거워요",
+  "looks": "창문 손잡이나 크레센트 잠금장치를 돌려도 끝까지 걸리지 않거나 잠근 상태에서 창이 흔들린다.",
+  "verdict": "하자",
+  "why": "잠금장치 미설치·작동불량은 보안과 안전, 기밀성 저하를 부르는 창호 하자다.",
+  "check": "이중창 안쪽·바깥쪽 창까지 모두 끝까지 닫고 잠금장치를 채운 뒤 당겨 본다. 훅이 어긋나면 하자다.",
+  "photo": "잠금이 안 걸리는 잠금장치 가까이 1장과 창문 전체 1장을 찍는다.",
+  "basis": [
+   "판정22",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "window-hard-slide",
+  "kind": "창호(창문·샷시·방충망)",
+  "name": "창문이 뻑뻑하고 끝까지 안 닫혀요",
+  "looks": "창문을 밀고 당길 때 중간에 턱 걸리거나 한쪽 위·아래가 창틀과 어긋나 틈이 남는다.",
+  "verdict": "하자",
+  "why": "틀·짝의 수직·수평·닫힘 불량으로 여닫기 어렵거나 기밀성이 떨어지면 하자다.",
+  "check": "무거운 외창까지 끝까지 2~3번 왕복해 본다. 레일 이물질이 없는데도 걸리거나 빛이 새면 하자다.",
+  "photo": "닫히지 않고 뜬 틈에 자나 카드를 댄 가까이 1장, 창문 전체 1장을 찍는다.",
+  "basis": [
+   "판정22",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "window-glass-fog",
+  "kind": "창호(창문·샷시·방충망)",
+  "name": "이중 유리 안쪽에 뿌옇게 김이 서렸어요",
+  "looks": "두 겹으로 된 복층유리 내부 공간에 물방울이나 하얀 습기가 차서 닦아도 지워지지 않는다.",
+  "verdict": "하자",
+  "why": "복층유리 내부 결로는 유리 밀봉 기밀 불량으로 단열 성능이 떨어진 하자다.",
+  "check": "유리 안쪽과 바깥쪽을 마른 휴지로 각각 닦아 본다. 양쪽을 닦아도 그대로 뿌옇다면 내부 결로 하자다.",
+  "photo": "김서림이 잘 보이게 어두운 배경을 대고 가까이 1장, 창 전체 위치 1장을 찍는다.",
+  "basis": [
+   "판정22",
+   "판정15",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "window-glass-scratch",
+  "kind": "창호(창문·샷시·방충망)",
+  "name": "창호 유리에 긁힌 자국이 보여요",
+  "looks": "유리 표면에 가늘고 긴 선 모양 흠집이나 시멘트 자국이 빛에 반사돼 보인다.",
+  "verdict": "확인필요",
+  "why": "유리 파손과 뚜렷한 긁힘은 하자다. 단순 청소 자국이나 보양 비닐 위 흠집은 하자가 아니다.",
+  "check": "물티슈로 닦아 보고 손톱으로 살짝 긁어 본다. 지워지지 않고 손톱이 걸리는 깊은 흠집이면 하자다.",
+  "photo": "유리 뒤 손바닥이나 어두운 종이를 대고 흠집 가까이 1장, 창 전체 1장을 찍는다.",
+  "basis": [
+   "판정22"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "window-drain-clog",
+  "kind": "창호(창문·샷시·방충망)",
+  "name": "창틀 레일 배수구멍이 시멘트로 막혔어요",
+  "looks": "창틀 아래쪽 바깥 레일에 뚫려 있어야 할 작은 물빠짐 구멍과 홈에 모르타르 찌꺼기가 굳어 있다.",
+  "verdict": "하자",
+  "why": "배수구멍 막힘은 빗물이 고여 실내로 넘치는 원인이 되는 창호 시공 불량이다.",
+  "check": "모든 창을 열어 아래 레일 양 끝 배수구멍을 본다. 시멘트가 굳어 막혀 있거나 물이 안 빠지면 하자다.",
+  "photo": "막힌 배수구멍 가까이 1장과 해당 창틀 전체가 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정22",
+   "판정10"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "window-louver-stuck",
+  "kind": "창호(창문·샷시·방충망)",
+  "name": "실외기실 루버 날개가 반만 열리거나 안 움직여요",
+  "looks": "실외기실 바깥쪽 환기 그릴(루버) 날개가 위아래 중 한쪽만 열리거나 손잡이를 당겨도 움직이지 않는다.",
+  "verdict": "하자",
+  "why": "루버 개폐·고정 불량은 에어컨 실외기 과열과 빗물 유입을 부르는 하자다.",
+  "check": "수동 레버나 전동 스위치를 작동시켜 날개 전체가 고르게 열리고 완전히 닫히는지 확인한다.",
+  "photo": "어긋나서 반만 열린 루버 날개 가까이 1장, 실외기실 루버 전체 1장을 찍는다.",
+  "basis": [
+   "판정22",
+   "판정25",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "door-auto-swing",
+  "kind": "문(현관문·방문·문틀)",
+  "name": "방문을 반쯤 열어 두면 저절로 닫히거나 열려요",
+  "looks": "방문이나 욕실문을 반쯤 열어 두고 손을 떼면 문이 서 있지 않고 문틀 쪽이나 벽 쪽으로 스르르 움직인다.",
+  "verdict": "확인필요",
+  "why": "틀·짝의 수직·수평 불량으로 여닫기 어렵거나 기밀이 떨어지면 하자다. 바람 영향인지 경첩 기울어짐인지 구분해야 한다.",
+  "check": "창문을 모두 닫고 환기장치를 끈 뒤 문을 30~45도로 2~3번 놓아 본다. 바람 없이도 계속 움직이면 경첩 수직 조정을 접수한다.",
+  "photo": "문이 움직여 멈춘 각도가 보이게 문과 문틀 전체를 1장, 경첩 부위 가까이 1장을 찍는다.",
+  "basis": [
+   "판정22",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "door-bath-unsealed",
+  "kind": "문(현관문·방문·문틀)",
+  "name": "욕실 문짝 위·아래 끝면이 나무 그대로예요",
+  "looks": "욕실이나 세탁실 목재 문의 맨 윗면과 바닥 쪽 끝면(마구리)이 코팅이나 페인트 없이 거친 합판 상태다.",
+  "verdict": "하자",
+  "why": "물 쓰는 곳 목재 문짝의 위·아래 마구리면을 래핑이나 페인트로 마감하지 않으면 미시공 하자다.",
+  "check": "휴대폰 셀카 모드를 켜서 욕실과 세탁실 문짝 윗면·아랫면을 비춰 본다. 나무 속살이 노출됐으면 하자다.",
+  "photo": "셀카 모드나 거울로 비춘 문 끝면 가까이 1장과 해당 욕실·세탁실 문 전체 1장을 찍는다.",
+  "basis": [
+   "판정21"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "door-gap-draft",
+  "kind": "문(현관문·방문·문틀)",
+  "name": "문틀과 문짝 사이 틈이 커서 빛과 바람이 새요",
+  "looks": "현관문이나 문턱 없는 방문을 닫았는데도 아래쪽이나 옆쪽 틈이 넓어 복도 빛이나 외풍이 들어온다.",
+  "verdict": "하자",
+  "why": "문턱 없는 침실 여닫이문 하부 틈새 과다, 모헤어 미설치, 기밀 불량은 창호 기능 하자에 해당한다.",
+  "check": "실내 불을 끄고 틈에 종이 한 장을 끼워 당겨 본다. 종이가 저항 없이 쑥 빠지거나 빛이 환히 새면 하자다.",
+  "photo": "종이를 끼운 틈 가까이 1장과 불 끈 상태에서 빛이 새는 문 전체 1장을 찍는다.",
+  "basis": [
+   "판정22",
+   "판정15",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "door-lock-closer",
+  "kind": "문(현관문·방문·문틀)",
+  "name": "현관문 도어클로저에서 기름이 새거나 안 잠겨요",
+  "looks": "현관문 위쪽 도어클로저 몸체에 검은 기름이 묻어 있거나 문이 끝까지 당겨져 잠기지 않고 살짝 떠 있다.",
+  "verdict": "하자",
+  "why": "방화문 자동폐쇄·잠금장치 불량은 방화 기능과 보안에 직결되는 중대한 하자 후보에 해당한다.",
+  "check": "문을 끝까지 열었다 놓아 혼자 완전히 닫히고 잠기는지 본다. 클로저 나사 풀림과 오일 샘도 살핀다.",
+  "photo": "기름이 샌 도어클로저 또는 덜 닫힌 걸쇠 가까이 1장, 현관문 전체 1장을 찍는다.",
+  "basis": [
+   "판정22",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "door-frame-rub",
+  "kind": "문(현관문·방문·문틀)",
+  "name": "문을 닫을 때 문짝이 문틀에 걸려 긁혀요",
+  "looks": "방문이나 중문을 여닫을 때 문틀과 닿으면서 끽끽 소리가 나고 문 옆면 시트지가 까져 있다.",
+  "verdict": "하자",
+  "why": "문짝·문틀 수직·수평 불량으로 개폐가 원활하지 않으면 창호 기능 하자에 해당한다.",
+  "check": "문을 천천히 닫으며 상단·하단·손잡이 쪽 어느 부위가 문틀에 닿는지 살핀다. 긁힘 자국이 있으면 하자다.",
+  "photo": "문틀과 닿아 까진 부위 가까이 1장, 문을 닫기 직전 전체 모습 1장을 찍는다.",
+  "basis": [
+   "판정22"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "door-stopper-missing",
+  "kind": "문(현관문·방문·문틀)",
+  "name": "방문 손잡이가 벽을 치는데 도어스톱이 없어요",
+  "looks": "방문을 끝까지 열면 손잡이 끝이 도배 벽면이나 붙박이장 문에 직접 닿는데 바닥이나 벽에 완충 장치가 없다.",
+  "verdict": "확인필요",
+  "why": "도어스톱 누락이나 위치 오류로 문 열림 시 벽·가구를 파손하면 시공 불량에 해당한다. 자석·경첩형 내장 스토퍼가 있을 수 있다.",
+  "check": "문 상단 경첩이나 문 바닥에 내장형 스토퍼가 있는지 본다. 아무 장치 없이 손잡이가 벽을 찍으면 하자다.",
+  "photo": "손잡이가 벽에 닿는 모습 가까이 1장, 문과 뒤쪽 벽이 함께 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정22",
+   "관리령37",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "caulk-window-crack",
+  "kind": "실리콘·코킹",
+  "name": "창틀 둘레 실리콘이 끊기거나 찢어졌어요",
+  "looks": "거실·안방 창틀과 벽이 만나는 테두리 실리콘이 중간에 끊겨 구멍이 나거나 벽에서 떨어져 있다.",
+  "verdict": "하자",
+  "why": "창틀 실리콘 탈락과 끊김은 빗물 누수와 외풍, 결로를 부르는 창호 하자다.",
+  "check": "창틀 상단(천장 쪽)과 좌우 모서리까지 올려다보며 실리콘 연결 상태를 훑는다. 틈이 보이면 하자다.",
+  "photo": "실리콘이 끊긴 부위 가까이 1장과 창틀 전체 위치가 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정22",
+   "판정15",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "caulk-kitchen-counter",
+  "kind": "실리콘·코킹",
+  "name": "주방 상판과 벽타일 사이 실리콘이 벌어졌어요",
+  "looks": "싱크대 상판 뒤쪽과 벽타일이 만나는 코너 실리콘이 갈라져 있거나 일부분이 아예 비어 있다.",
+  "verdict": "하자",
+  "why": "주방가구 이음매 처리 불량은 물이 하부장 뒤로 흘러내려 곰팡이를 유발하는 하자다.",
+  "check": "수전 뒤쪽과 상판 끝 코너를 손전등으로 비춰 본다. 실리콘이 떴거나 틈이 벌어져 있으면 하자다.",
+  "photo": "벌어진 코너 실리콘 가까이 1장과 싱크대 상판 전체 위치 1장을 찍는다.",
+  "basis": [
+   "판정37",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "caulk-tub-booth",
+  "kind": "실리콘·코킹",
+  "name": "욕조·샤워부스 주변 실리콘이 떠서 물이 새요",
+  "looks": "욕조 테두리나 샤워부스 하부 물막이 실리콘이 들떠서 틈이 생겼다. 물을 뿌리면 밖으로 물이 번진다.",
+  "verdict": "하자",
+  "why": "욕조·샤워부스 실리콘 끊김과 방수 불량은 욕실 누수·오염을 부르는 하자다.",
+  "check": "샤워기로 부스 유리 하부와 욕조 가장자리에 물을 뿌려 본다. 물이 실리콘 틈으로 스며들거나 새면 하자다.",
+  "photo": "실리콘 들뜸 부위 가까이 1장, 욕조·샤워부스 전체가 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정27",
+   "판정10",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "caulk-jendai-corner",
+  "kind": "실리콘·코킹",
+  "name": "욕실 젠다이 선반과 벽 사이 실리콘이 끊겼어요",
+  "looks": "양변기·세면대 위 인조대리석 선반(젠다이)과 벽타일이 만나는 안쪽 코너 실리콘이 갈라져 틈이 보인다.",
+  "verdict": "하자",
+  "why": "석재 선반 실링재 탈락·끊김은 물이 벽 속으로 스며 아래층 누수를 일으킬 수 있는 하자다.",
+  "check": "젠다이 상판 양쪽 끝과 벽이 닿는 길쭉한 틈 전체를 손으로 만져 보고 손전등으로 비춘다.",
+  "photo": "실리콘 끊긴 틈 가까이 1장과 젠다이 선반 전체 1장을 찍는다.",
+  "basis": [
+   "판정10",
+   "관리령37",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "caulk-exterior-sloppy",
+  "kind": "실리콘·코킹",
+  "name": "창틀 위나 구석 실리콘 마감이 울퉁불퉁해요",
+  "looks": "실리콘이 끊어지진 않았지만 두께가 일정하지 않고 손으로 문지른 것처럼 표면이 울퉁불퉁하다.",
+  "verdict": "확인필요",
+  "why": "틈이 메워져 기밀·방수 기능이 정상이고 눈에 잘 띄지 않으면 미관상 사소한 것으로 볼 수 있다.",
+  "check": "실리콘을 살짝 눌러 들뜨거나 구멍 난 곳이 없는지 확인한다. 틈이 열려 있거나 거실 정면에서 심하게 거슬리면 하자다.",
+  "photo": "울퉁불퉁한 면 가까이 1장과 1m 거리에서 본 창틀 전체 1장을 찍는다.",
+  "basis": [
+   "판정22",
+   "관리령37"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "crack-wall-hairline",
+  "kind": "균열·콘크리트",
+  "name": "콘크리트 벽에 머리카락 굵기 실금이 갔어요",
+  "looks": "도배·도장 없는 콘크리트 면(계단실·주차장·실외기실)에 아주 가는 금이 보인다.",
+  "verdict": "확인필요",
+  "why": "콘크리트 균열은 폭 0.3mm 이상이 하자 기준이다. 0.3mm 미만은 누수·관통·철근 방향이 아니면 하자에서 제외된다(모집공고도 같음).",
+  "check": "0.3mm 샤프심이나 균열 자를 대어 굵기를 비교한다. 0.3mm 이상이거나 젖어 있고 반대편까지 뚫렸으면 하자다.",
+  "photo": "0.3mm 샤프심이나 자를 금 옆에 대고 가까이 1장, 벽 전체 위치 1장을 찍는다.",
+  "basis": [
+   "판정7",
+   "공고"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "crack-wall-wide",
+  "kind": "균열·콘크리트",
+  "name": "콘크리트 벽·기둥에 0.3mm 이상 균열이 있어요",
+  "looks": "콘크리트 벽이나 지하주차장 기둥·보 표면에 신용카드 모서리가 들어갈 만큼 굵고 선명한 금이 길게 나 있다.",
+  "verdict": "하자",
+  "why": "콘크리트 균열 폭이 0.3mm 이상이면 하자다. 길게 이어지거나 계속 넓어지면 구조 점검을 요청한다.",
+  "check": "0.3mm 샤프심이나 균열 자를 균열 옆에 대어 굵기를 비교한다. 샤프심보다 넓으면 접수한다.",
+  "photo": "샤프심·명함·자를 균열 옆에 대고 가까이 1장, 기둥·벽 전체가 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정7",
+   "주택령53의2"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "crack-leak-through",
+  "kind": "균열·콘크리트",
+  "name": "실금인데 물기가 비치거나 벽 앞뒤로 관통됐어요",
+  "looks": "폭은 가늘지만 균열 주변이 검게 젖어 있거나 벽 반대쪽 같은 위치에도 똑같은 모양의 금이 나 있다.",
+  "verdict": "하자",
+  "why": "균열 폭이 0.3mm 미만이라도 누수를 동반하거나 관통균열, 철근 방향 균열이면 하자이며 중대한 하자 후보다.",
+  "check": "균열에 마른 휴지를 대어 물기가 묻는지 보고, 벽 반대편에서도 같은 자리의 금이 보이는지 확인한다.",
+  "photo": "물기·관통 흔적이 보이는 가까이 1장과 벽 양쪽 위치를 알 수 있게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정7",
+   "주택령53의2"
+  ],
+  "serious": 1
+ },
+ {
+  "id": "concrete-rebar-exposed",
+  "kind": "균열·콘크리트",
+  "name": "콘크리트 표면 밖으로 녹슨 철근이 보여요",
+  "looks": "지하주차장 천장·기둥이나 발코니 벽 콘크리트가 떨어져 나가면서 안쪽 쇠막대(철근)와 붉은 녹물이 보인다.",
+  "verdict": "하자",
+  "why": "콘크리트 철근 노출은 폭과 무관하게 하자이며 구조안전에 영향을 주는 중대한 하자 후보에 해당한다.",
+  "check": "철근인지 단순 거푸집 철선인지 가까이서 확인한다. 굵은 마디가 있는 철근과 주변 녹물이 보이면 즉시 접수한다.",
+  "photo": "동전이나 자를 댄 노출 철근 가까이 1장, 천장·기둥 전체 위치 1장을 찍는다.",
+  "basis": [
+   "판정8",
+   "주택령53의2"
+  ],
+  "serious": 1
+ },
+ {
+  "id": "stone-sill-crack",
+  "kind": "균열·콘크리트",
+  "name": "현관 디딤석이나 젠다이 석재에 금이 갔어요",
+  "looks": "현관과 마루 경계의 돌판(디딤석)이나 욕실 젠다이·로비 석재 표면에 실금이 가거나 모서리가 깨졌다.",
+  "verdict": "하자",
+  "why": "석재의 균열·파손·단차·탈락은 석재 공종 하자에 해당한다.",
+  "check": "손전등을 낮게 비춰 실금과 모서리 이 빠짐을 찾는다. 양끝 실리콘 탈락 여부도 함께 살핀다.",
+  "photo": "동전을 금 옆에 놓은 가까이 1장, 현관·욕실 전체 위치가 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정36"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "crack-wallpaper-only",
+  "kind": "균열·콘크리트",
+  "name": "도배지 위만 갈라진 건지 콘크리트 균열인지 헷갈려요",
+  "looks": "거실이나 방 벽면 도배지 위로 실선처럼 도드라지거나 찢어진 줄이 길게 나 있다.",
+  "verdict": "확인필요",
+  "why": "석고보드 이음부 도배 들뜸인지 콘크리트 구조 균열인지에 따라 보수 방법과 중대성이 달라진다.",
+  "check": "줄을 손가락으로 눌러 안이 움푹 들어가거나 위아래로 흔들리면 석고·도배 하자, 단단한 벽이 갈라졌으면 콘크리트 균열 의심이다.",
+  "photo": "자를 대어 선 길이·폭을 찍은 가까이 1장, 벽면 전체 위치가 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정7",
+   "판정34"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "concrete-joint-missing",
+  "kind": "균열·콘크리트",
+  "name": "지하주차장·옥상 바닥에 신축줄눈이 없거나 끊겼어요",
+  "looks": "주차장이나 옥상 넓은 콘크리트 바닥에 일정 간격으로 있어야 할 홈(신축줄눈)이 없거나 줄눈 실링이 빠져 있다.",
+  "verdict": "하자",
+  "why": "신축줄눈 미시공이나 기준 간격(지하주차장 6m, 옥상 4m, 폭 3mm) 미달은 바닥 균열을 부르는 하자다.",
+  "check": "지하주차장 바닥 줄눈이 일정 간격으로 있는지, 줄눈 안 코킹이 뜯겨 비었는지 눈으로 본다. 옥상은 출입하지 않는다.",
+  "photo": "줄자를 댄 줄눈 가까이 1장과 바닥 전체 구간이 보이게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정11"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "leak-ceiling-pipe",
+  "kind": "누수·결로·곰팡이",
+  "name": "욕실 천장 점검구 안 배관에 물방울이 맺혀요",
+  "looks": "욕실 천장 점검구를 열어 위를 비추면 윗집 배수관 이음새에 물방울이 맺혀 있거나 천장재 위에 물이 고여 있다.",
+  "verdict": "하자",
+  "why": "배관 연결부 누수와 천장 누수는 아랫집 피해로 이어지는 중대한 하자 후보다.",
+  "check": "변기·욕조에 올라서지 말고 손이 닿을 때만 점검구를 살짝 열어 손전등으로 본다. 안 닿으면 현장 담당자에게 확인을 요청한다.",
+  "photo": "손전등으로 비춘 배관 물방울 가까이 1장, 점검구 위치가 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정10",
+   "판정27",
+   "주택령53의2",
+   "제보"
+  ],
+  "serious": 1
+ },
+ {
+  "id": "leak-underground-efflo",
+  "kind": "누수·결로·곰팡이",
+  "name": "지하주차장 천장·벽에 물자국과 하얀 석회가 흘렀어요",
+  "looks": "지하주차장 천장 틈새나 코너 벽에 물이 샌 얼룩이 번져 있고 고드름처럼 하얀 석회 가루(백화)가 매달려 있다.",
+  "verdict": "하자",
+  "why": "방수·비방수 부위 누수는 공용부분이라도 중대한 하자 후보에 해당한다.",
+  "check": "어두운 코너 벽과 램프 아래 슬래브를 손전등으로 비춘다. 바닥에 물웅덩이가 고여 있는지도 함께 본다.",
+  "photo": "백화와 물방울 가까이 1장, 주차장 기둥 번호가 함께 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정10",
+   "주택령53의2",
+   "제보"
+  ],
+  "serious": 1
+ },
+ {
+  "id": "condensation-bedroom-wall",
+  "kind": "누수·결로·곰팡이",
+  "name": "침실·거실 외벽 구석이 젖고 곰팡이가 피었어요",
+  "looks": "바깥과 닿은 방 모서리 벽지나 창문 아래 마감판 밑이 축축하게 젖어 변색되고 검은 점 곰팡이가 보인다.",
+  "verdict": "하자",
+  "why": "난방·단열 공간의 결로와 곰팡이는 단열재 시공 불량이나 창틀 우레탄폼 미충전으로 인한 하자다.",
+  "check": "외벽 모서리와 창 아래를 손등으로 만져 유독 차갑고 축축한지 본다. 창틀 실리콘·모헤어 틈도 함께 살핀다.",
+  "photo": "젖은 얼룩·곰팡이 가까이 1장, 방 모서리와 창문이 함께 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정15",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "condensation-balcony-ac",
+  "kind": "누수·결로·곰팡이",
+  "name": "발코니나 실외기실 문·벽에 물방울이 맺혔어요",
+  "looks": "겨울철 비난방 공간인 세탁 발코니 벽이나 실외기실 출입문 철판 표면에 물방울이 송골송골 맺혀 있다.",
+  "verdict": "확인필요",
+  "why": "모집공고에 발코니 샷시·유리·확장부위 결로는 생활습관에 따라 생길 수 있고 환기 부주의로 인한 결로는 하자보수 대상에서 제외된다고 안내돼 있다. 단, 누수·도장 박락이면 하자다.",
+  "check": "물방울이 윗층 배관이나 창틀 틈에서 흘러내린 누수인지 본다. 문이 닫히지 않거나 곰팡이·도장 벗겨짐이 심하면 하자다.",
+  "photo": "물기가 흐르는 경로가 보이게 가까이 1장, 창틀·문 전체가 나오게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정15",
+   "판정10",
+   "공고"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "leak-sink-trap",
+  "kind": "누수·결로·곰팡이",
+  "name": "싱크대·세면대 아래 배관 연결부에서 물이 새요",
+  "looks": "싱크대 하부장이나 세면대 아래 배관 너트와 트랩 이음새에 물방울이 맺히고 바닥에 물이 흥건하다.",
+  "verdict": "하자",
+  "why": "급·배수 배관 연결부 누수는 가구 부식과 아래층 누수를 일으키는 중대한 하자 후보다.",
+  "check": "싱크볼·세면대에 물을 절반 이상 받아 한꺼번에 빼면서 인출식 호스와 트랩 연결부를 마른 휴지로 닦아 본다.",
+  "photo": "물 묻은 배관 연결부 가까이 1장과 하부장·세면대 하부 전체 1장을 찍는다.",
+  "basis": [
+   "판정27",
+   "판정10",
+   "주택령53의2",
+   "제보"
+  ],
+  "serious": 1
+ },
+ {
+  "id": "condensation-closet-back",
+  "kind": "누수·결로·곰팡이",
+  "name": "외벽에 붙은 붙박이장 뒷판이 축축하고 얼룩이 있어요",
+  "looks": "바깥 벽면에 맞대어 설치된 붙박이장이나 드레스룸 장 안쪽 뒷판 합판이 울어 있거나 얼룩이 져 있다.",
+  "verdict": "확인필요",
+  "why": "단열 공간 내 외벽 결로로 뒷판이 젖었다면 단열 불량 하자다. 단순 시공 오염이나 환기 부족인지 확인이 필요하다.",
+  "check": "장 안쪽 뒷판 구석을 손으로 만져 차갑고 축축한지 확인한다. 뒷판이 젖어 있고 외벽이 시리게 차가우면 하자다.",
+  "photo": "얼룩·들뜸이 보이는 장 안쪽 가까이 1장, 장 전체와 외벽 위치가 보이게 멀리 1장을 찍는다.",
+  "basis": [
+   "판정15",
+   "판정37",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "leak-toilet-base",
+  "kind": "누수·결로·곰팡이",
+  "name": "양변기 바닥이나 뒤쪽 밸브에서 물이 배어 나와요",
+  "looks": "양변기와 바닥 타일이 만나는 둘레나 변기 뒤쪽 앵글밸브 호스 연결부에서 물이 조금씩 새어 바닥이 젖는다.",
+  "verdict": "하자",
+  "why": "위생기구 배관 연결부 누수와 바닥 정심 불량은 오수 냄새와 누수를 부르는 중대한 하자 후보다.",
+  "check": "변기 물을 2~3회 연속 내린 뒤 바닥 둘레와 뒤쪽 급수관 연결부를 마른 휴지로 닦아 물이 묻는지 확인한다.",
+  "photo": "물이 맺힌 밸브·바닥 둘레 가까이 1장과 양변기 전체 1장을 찍는다.",
+  "basis": [
+   "판정27",
+   "판정10",
+   "주택령53의2",
+   "제보"
+  ],
+  "serious": 1
+ },
+ {
+  "id": "furniture-door-align",
+  "kind": "가구(주방·붙박이장·신발장)",
+  "name": "주방·붙박이장 문짝 높낮이가 안 맞고 비뚤어요",
+  "looks": "주방 상·하부장이나 붙박이장, 신발장 문을 닫았을 때 문짝끼리 위아래 줄이 어긋나거나 틈 간격이 짝짝이다.",
+  "verdict": "하자",
+  "why": "주방·수납가구의 수직·수평 불량과 단차는 경첩 조정이나 재시공이 필요한 가구 하자다.",
+  "check": "모든 가구 문을 닫고 정면에서 문짝 사이 틈과 상단 수평선을 본다. 어긋나거나 문끼리 부딪히면 하자다.",
+  "photo": "어긋난 문짝 상·하단 가까이 1장과 가구 전체 정면 1장을 찍는다.",
+  "basis": [
+   "판정37"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "furniture-drawer-stick",
+  "kind": "가구(주방·붙박이장·신발장)",
+  "name": "서랍이나 슬라이딩 문이 뻑뻑하고 끝까지 안 닫혀요",
+  "looks": "서랍 레일이 중간에 걸려 덜컹거리거나, 소프트클로징 기능이 작동하지 않아 문이 쾅 닫힌다.",
+  "verdict": "하자",
+  "why": "가구 개폐 불량과 레일·경첩 고정 불량은 일상 사용에 지장을 주는 가구 하자다.",
+  "check": "주방과 드레스룸, 파우더장의 모든 문과 서랍을 끝까지 당겼다 닫아 본다. 걸리거나 덜 닫히면 접수한다.",
+  "photo": "끝까지 안 닫히고 뜬 서랍·문 가까이 1장과 해당 가구 전체 1장을 찍는다.",
+  "basis": [
+   "판정37"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "furniture-film-chip",
+  "kind": "가구(주방·붙박이장·신발장)",
+  "name": "가구 문짝·모서리 시트지가 찍히거나 들떴어요",
+  "looks": "싱크대 문짝이나 붙박이장 모서리 시트지가 날카롭게 찍혀 하얀 속재가 보이거나 가장자리가 들떠 있다.",
+  "verdict": "하자",
+  "why": "가구 깨짐·들뜸·이음매 처리 불량은 명백한 가구 공종 하자에 해당한다.",
+  "check": "문짝 겉면뿐 아니라 안쪽 면과 맨 위 선반, 모서리 마감까지 손전등으로 비춰 보며 찍힘을 찾는다.",
+  "photo": "동전이나 자를 댄 찍힘·들뜸 가까이 1장, 가구 전체 위치 1장을 찍는다.",
+  "basis": [
+   "판정37",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "furniture-shelf-wobble",
+  "kind": "가구(주방·붙박이장·신발장)",
+  "name": "드레스룸 선반이나 상부장이 흔들리고 고정이 약해요",
+  "looks": "드레스룸 시스템 선반이나 주방 상부장을 손으로 잡으면 벽에서 삐걱거리며 앞뒤로 움직인다.",
+  "verdict": "하자",
+  "why": "수납가구 고정 불량은 무거운 물건이나 옷을 수납할 때 추락 사고로 이어질 수 있는 하자다.",
+  "check": "선반 기둥과 선반 판, 주방 상부장 하단을 손으로 지그시 눌러 흔들어 본다. 벽 앵커가 풀려 흔들리면 하자다.",
+  "photo": "벽에서 뜬 브래킷·기둥 가까이 1장과 선반·상부장 전체 1장을 찍는다.",
+  "basis": [
+   "판정37",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "furniture-pantry-deadspace",
+  "kind": "가구(주방·붙박이장·신발장)",
+  "name": "팬트리·코너장 안쪽 일부 공간이 막혀 있어요",
+  "looks": "다목적실 팬트리나 주방 코너장 내부 한쪽 구석이 판으로 막혀 있어 빈 공간처럼 보인다.",
+  "verdict": "하자아님",
+  "why": "모집공고에 '84B타입이 다목적실을 주방 대형팬트리 유상옵션으로 선택하면 바닥면적 일부가 Dead Space로 시공'된다고 안내돼 있다.",
+  "check": "84B 팬트리 옵션 세대인지 확인한다. 그 외 타입이 막혔거나 문짝 파손·선반 흔들림이면 하자다.",
+  "photo": "공고된 막힘 공간은 정상이며, 파손·누락이 의심될 때만 도면을 확인해 전체 1장을 찍는다.",
+  "basis": [
+   "공고",
+   "판정4"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "furniture-appliance-fit",
+  "kind": "가구(주방·붙박이장·신발장)",
+  "name": "냉장고장 안쪽 폭이나 높이가 좁아 보여요",
+  "looks": "빌트인 냉장고장이나 김치냉장고장 입구가 경첩이나 걸레받이 때문에 생각보다 좁아 보인다.",
+  "verdict": "확인필요",
+  "why": "견본주택 사양이나 계약 도면상 가전이 안 들어가면 변경시공 하자다. 실제 안쪽 유효 치수를 재야 판단할 수 있다.",
+  "check": "줄자로 경첩과 걸레받이 안쪽의 순수 폭·깊이·높이를 잰다. 분양 안내 사양 규격보다 작으면 하자로 접수한다.",
+  "photo": "줄자 눈금이 보이게 안쪽 폭·높이를 잰 가까이 1장, 냉장고장 전체 1장을 찍는다.",
+  "basis": [
+   "판정39",
+   "판정2",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "elec-led-flicker",
+  "kind": "전기·조명·통신",
+  "name": "조명이 깜빡이거나 꺼도 희미하게 불이 남아요",
+  "looks": "거실이나 방 LED 등이 미세하게 떨리거나 스위치를 껐는데도 잔광이 희미하게 켜져 있다.",
+  "verdict": "확인필요",
+  "why": "눈에 보이게 깜빡이거나 소음·타는 냄새가 나면 조명설비 하자다. 끈 뒤 희미한 잔광은 스위치 특성일 수 있다.",
+  "check": "켠 상태에서 눈으로 깜빡임·지지직 소리·냄새를 확인한다. 잔광만 있으면 메모해 두고 담당자에게 정상 여부를 묻는다.",
+  "photo": "잔광이 남은 어두운 천장 1장, 카메라에 검은 줄이 잡힌 화면 1장을 찍는다.",
+  "basis": [
+   "판정24",
+   "주택령53의2",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "elec-breaker-mislabel",
+  "kind": "전기·조명·통신",
+  "name": "분전반 차단기 이름표와 실제 꺼지는 방이 달라요",
+  "looks": "세대 분전반의 '침실1' 차단기를 내렸는데 주방이나 다른 방 전기가 꺼진다.",
+  "verdict": "하자",
+  "why": "차단기 이름표가 실제 회로와 다르면 고장·공사 때 엉뚱한 차단기를 내리게 돼 위험해서 보수 대상이다.",
+  "check": "분전반은 직접 조작하지 말고 현장 담당자와 함께 차단기 이름표와 실제 회로가 맞는지 확인해 달라고 요청한다.",
+  "photo": "분전반 덮개를 열어 차단기 이름표가 잘 보이게 가까이 1장, 분전반 전체 1장을 찍는다.",
+  "basis": [
+   "관리령37",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "fire-sensor-cap",
+  "kind": "전기·조명·통신",
+  "name": "천장 화재감지기에 덮개가 씌워져 있거나 헤드에 페인트가 묻었어요",
+  "looks": "천장 화재감지기에 주황색·투명 플라스틱 보호캡이 씌워져 있거나 스프링클러 헤드에 페인트·도배풀이 묻어 있다.",
+  "verdict": "확인필요",
+  "why": "공사 중 먼지 막는 감지기 보호캡은 입주 전 제거 대상이라 제거 요청을 하면 된다. 스프링클러 헤드에 페인트가 묻거나 휘었으면 하자다.",
+  "check": "감지기 캡은 '입주 전 제거' 요청으로, 헤드 도장·변형·가림은 하자로 접수한다.",
+  "photo": "보호캡이나 페인트가 묻은 헤드·감지기 가까이 1장, 천장 전체 위치 1장을 찍는다.",
+  "basis": [
+   "판정45",
+   "주택령53의2",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "comm-lobby-call",
+  "kind": "전기·조명·통신",
+  "name": "1층 로비폰에서 우리 집 호출·문 열림이 안 돼요",
+  "looks": "동 출입구 로비폰에서 집 호수를 눌러 호출해도 집 안 월패드가 울리지 않거나 문 열림이 안 된다.",
+  "verdict": "확인필요",
+  "why": "월패드 등 홈네트워크는 입주 전 시운전 예정이라 지금은 안 될 수 있다. 입주 때도 통화·화질·문열림이 안 되면 하자다.",
+  "check": "지금은 월패드 화면 깨짐·외관만 확인하고, 입주 때 일행이 로비폰으로 호출해 통화와 문열림을 시험한다.",
+  "photo": "호출 오류 화면이 뜬 로비폰·월패드 가까이 1장과 설치 위치 전체 1장을 찍는다.",
+  "basis": [
+   "판정28",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "plumb-ac-drain-missing",
+  "kind": "설비(수전·배수·욕실기구·환기·난방)",
+  "name": "실외기실 바닥에 배수구멍이 없어요",
+  "looks": "실외기실 바닥 타일에 물을 빼는 바닥 드레인(배수구)이 설치돼 있지 않고 막힌 바닥이다.",
+  "verdict": "하자아님",
+  "why": "실외기실은 동파 우려로 배수구를 설치하지 않는다고 입주자 모집공고에 미리 알린 정상 사항이다.",
+  "check": "세탁 발코니가 아닌 실외기실 바닥이 맞는지 본다. 수전이 설치된 발코니 바닥에 배수구가 없다면 하자다.",
+  "photo": "실외기실 배수구 미설치는 정상이며, 수전 있는 발코니에 배수구가 없을 때만 바닥 전체를 찍는다.",
+  "basis": [
+   "공고"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "plumb-faucet-weak",
+  "kind": "설비(수전·배수·욕실기구·환기·난방)",
+  "name": "수전에서 물이 약하게 나오거나 녹물·찬물만 나와요",
+  "looks": "싱크대나 세면대·샤워기 수전을 최대로 틀어도 물줄기가 가늘거나 붉은 녹물이 나오고 온수가 미지근하다.",
+  "verdict": "하자",
+  "why": "토출량 기준(세면 3L/분, 샤워·싱크 4L/분 이하), 급탕 43℃ 미만, 녹물은 급배수 기능 불량으로 중대한 하자 후보다.",
+  "check": "1L 물병에 물을 받아 세면대 20초, 싱크·샤워기 15초 안에 차는지 잰다. 온수 온도는 가스·보일러가 가동 중일 때만 판단한다.",
+  "photo": "녹물이 담긴 컵이나 약한 물줄기 가까이 1장과 해당 수전 전체가 나오게 1장을 찍는다.",
+  "basis": [
+   "판정27",
+   "주택령53의2"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "plumb-floor-backflow",
+  "kind": "설비(수전·배수·욕실기구·환기·난방)",
+  "name": "세면대·욕조 물을 빼면 바닥 배수구에서 역류해요",
+  "looks": "세면대나 욕조에 물을 받아 한꺼번에 빼면 욕실 바닥 육가(배수구)에서 거품과 물이 위로 솟아오른다.",
+  "verdict": "하자",
+  "why": "동시 배수 시 역류와 배수 불량은 배관 막힘이나 구배 불량으로 인한 중대한 급배수 하자다.",
+  "check": "세면대와 욕조(샤워)에 물을 함께 틀어 빼면서 바닥 배수구 뚜껑 주변을 지켜본다. 물이 솟으면 즉시 접수한다.",
+  "photo": "바닥 배수구로 거품·물이 역류하는 순간 가까이 1장과 욕실 바닥 전체 1장을 찍는다.",
+  "basis": [
+   "판정27",
+   "주택령53의2",
+   "제보"
+  ],
+  "serious": 1
+ },
+ {
+  "id": "plumb-vent-noair",
+  "kind": "설비(수전·배수·욕실기구·환기·난방)",
+  "name": "욕실 환풍기나 천장 환기구를 켜도 바람이 안 빠져요",
+  "looks": "환풍기나 전열교환기 스위치를 켜면 모터 소리는 나는데 휴지를 대어 보면 빨려 들거나 바람이 나오지 않는다.",
+  "verdict": "하자",
+  "why": "덕트 빠짐이나 역류방지 댐퍼 테이프 미제거 등으로 환기가 안 되면 환기설비 기능 불량 하자다.",
+  "check": "욕실 환풍기와 모든 방 천장 환기 디퓨저, 주방 레인지후드에 가벼운 휴지 한 장을 대어 흡입력을 확인한다.",
+  "photo": "전원을 켠 상태에서 휴지가 안 붙고 처진 모습 가까이 1장, 스위치와 함께 멀리 1장을 찍는다.",
+  "basis": [
+   "판정25",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "plumb-heat-miswire",
+  "kind": "설비(수전·배수·욕실기구·환기·난방)",
+  "name": "방 온도조절기를 올렸는데 다른 방이 따뜻해져요",
+  "looks": "안방 온도조절기를 높였는데 안방은 차갑고 작은방이나 거실 난방 밸브가 열린다.",
+  "verdict": "하자",
+  "why": "거실·침실별 난방 조절 불량과 분배기 오결선은 난방 기능 불량으로 중대한 하자 후보에 해당한다.",
+  "check": "난방이 가동 중일 때만 확인한다. 방마다 온도조절기를 하나씩 올리고 5~10분 기다린 뒤 분배기에서 맞는 방 밸브가 열렸는지 본다.",
+  "photo": "분배기 라벨과 밸브 상태 가까이 1장, 오작동한 방 온도조절기 화면 1장을 찍는다.",
+  "basis": [
+   "판정26",
+   "주택령53의2",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "plumb-ac-pipe-uncapped",
+  "kind": "설비(수전·배수·욕실기구·환기·난방)",
+  "name": "실외기실 냉매배관 끝 캡이 빠져 구멍이 열려 있어요",
+  "looks": "실외기실 벽에서 나온 에어컨 동관 끝을 막는 마개(캡)가 없거나 벽 관통 구멍 틈새가 뻥 뚫려 있다.",
+  "verdict": "하자",
+  "why": "배관 캡 누락은 습기와 먼지가 들어가 에어컨 고장을 부르고, 관통부 미충전은 외풍·냄새의 원인이 되는 하자다.",
+  "check": "거실·안방 매립배관 박스 내부와 실외기실 배관 끝단 마감캡 유무, 벽 슬리브 충전을 손전등으로 비춰 본다.",
+  "photo": "캡이 빠진 배관 끝이나 뚫린 구멍 가까이 1장, 실외기실 벽 전체 1장을 찍는다.",
+  "basis": [
+   "판정25",
+   "판정13",
+   "제보"
+  ],
+  "serious": 0
+ },
+ {
+  "id": "plumb-toilet-loose",
+  "kind": "설비(수전·배수·욕실기구·환기·난방)",
+  "name": "양변기가 흔들리거나 물 소리가 계속 나요",
+  "looks": "양변기에 살짝 힘을 주면 좌우로 덜컹거리거나 물을 내린 지 5분이 지나도 물통에서 쪼르륵 소리가 멈추지 않는다.",
+  "verdict": "하자",
+  "why": "위생기구 고정 불량과 탱크 내부 누수·급배수 불량은 일상 사용이 어려운 중대한 급배수 하자 후보다.",
+  "check": "변기 앞쪽을 손으로 가볍게 밀어 흔들림을 보고, 물 내린 뒤 5분 뒤에도 물이 계속 흐르는지 변기 안쪽을 본다.",
+  "photo": "바닥 실리콘이 뜬 틈이나 변기 내부 흐르는 물 가까이 1장, 양변기 전체 1장을 찍는다.",
+  "basis": [
+   "판정27",
+   "주택령53의2"
+  ],
+  "serious": 0
+ }
+];
+
+</script>
+<script>
+(function (global) {
+  'use strict';
+
+  var VERDICTS = ['하자', '하자아님', '확인필요', '판단불가'];
+  var SYSTEM_PROMPT = [
+    '너는 대한민국 공동주택 사전점검 하자 판독 전문가다. 국토교통부 공동주택 하자판정기준 관점으로만 판단한다.',
+    '핵심 기준:',
+    '- 콘크리트 균열: 폭 0.3mm 이상은 하자, 0.3mm 미만이어도 누수·철근방향·관통 균열이면 하자. 미장·도장 등 마감부위 균열은 폭 기준이 아니라 미관상·기능상 지장을 주는지로 판단(제9조).',
+    '- 도배: 들뜸·주름·이음부 벌어짐·찢김·오염은 하자. 단, 석고보드 위 봉투바름 공법상 벽면 가운데가 살짝 떠 보이는 것은 정상.',
+    '- 타일: 깨짐·금감·들뜸·단차·줄눈 탈락은 하자.',
+    '- 마루/바닥: 찍힘·패임·들뜸·단차·변색은 하자.',
+    '- 실리콘/코킹: 미시공·끊김·들뜸·심한 오염은 하자. 단, 욕실 세면대와 벽타일 사이 틈은 곰팡이 등 유지관리 사유로 시공사가 일부러 코킹하지 않으므로 하자 아님.',
+    '- 보호비닐(보양 비닐랩) 위 스크래치, 먼지·공사 자재 잔여물처럼 청소로 해결되는 것은 하자 아님(청소 요청은 가능).',
+    '- 시공사 안내상 하자 아님: 현관 방화문 말발굽 미설치, 문틀·천장몰딩의 작은 타카핀 구멍, 방충망·리모컨·비데 등 입주 시 지급·설치 품목 없음, 월패드 미작동(시운전 전), 일괄소등 상태의 전등·콘센트 미작동.',
+    '- 사진에 빨간 네모가 그려져 있으면 사용자가 표시한 부분이니 그 안을 중점으로 본다(빨간 네모 자체는 하자가 아님).',
+    '판단 원칙:',
+    '- summary는 30자 이내 한 문장, 쉬운 말로. 사전점검에서는 하자를 놓치는 손해가 더 크므로 애매하면 하자아님보다 확인필요를 고른다.',
+    '- 사진만으로 폭·깊이·작동 여부를 확신할 수 없으면 과장하지 말고 verdict를 "확인필요"로 하고 howToCheck에 현장 확인법을 적는다.',
+    '- 사진이 너무 흐리거나 어둡거나 대상이 안 보이면 "판단불가"로 하고 photoTip에 재촬영 요령을 적는다.',
+    '- 사람 얼굴이나 개인정보가 찍혔더라도 절대 언급하지 말라.',
+    '- findings의 box는 첫 번째 사진 기준 0~1000 정규화 좌표 [ymin,xmin,ymax,xmax]이며 실제로 문제가 보이는 곳만 표시한다. 없으면 빈 배열.',
+    '- 제공된 사례 목록 중 가장 비슷한 사례의 id를 caseId에 넣고, 없으면 빈 문자열로 둔다.'
+  ].join('\n');
+
+  var RESPONSE_SCHEMA = {
+    type: 'OBJECT',
+    required: ['verdict', 'confidence', 'summary', 'findings', 'howToCheck', 'photoTip', 'kindGuess'],
+    properties: {
+      verdict: { type: 'STRING', enum: VERDICTS },
+      confidence: { type: 'INTEGER' },
+      summary: { type: 'STRING' },
+      findings: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          required: ['label', 'box', 'why', 'caseId'],
+          properties: {
+            label: { type: 'STRING' },
+            box: { type: 'ARRAY', items: { type: 'INTEGER' } },
+            why: { type: 'STRING' },
+            caseId: { type: 'STRING' }
+          }
+        }
+      },
+      howToCheck: { type: 'STRING' },
+      photoTip: { type: 'STRING' },
+      kindGuess: { type: 'STRING' }
+    }
+  };
+
+  function clamp(n, min, max) {
+    var v = Number(n);
+    if (!Number.isFinite(v)) return min;
+    return Math.max(min, Math.min(max, v));
+  }
+
+  // EXIF 회전 반영해 이미지 로드 (미지원 시 img 태그 대체)
+  function loadOrientedSource(file) {
+    if (typeof createImageBitmap === 'function') {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
+        return { src: bmp, w: bmp.width, h: bmp.height, free: function () { bmp.close(); } };
+      }).catch(function () {
+        return loadViaImg(file);
+      });
+    }
+    return loadViaImg(file);
+  }
+
+  function loadViaImg(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        resolve({ src: img, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, free: function () { URL.revokeObjectURL(url); } });
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('사진을 불러올 수 없어요.'));
+      };
+      img.src = url;
+    });
+  }
+
+  async function resizeImage(file, maxSide, quality) {
+    if (maxSide === undefined) maxSide = 1280;
+    if (quality === undefined) quality = 0.85;
+    var loaded = await loadOrientedSource(file);
+    try {
+      var scale = Math.min(1, maxSide / Math.max(loaded.w, loaded.h));
+      var w = Math.max(1, Math.round(loaded.w * scale));
+      var h = Math.max(1, Math.round(loaded.h * scale));
+      var canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(loaded.src, 0, 0, w, h);
+      var dataUrl = canvas.toDataURL('image/jpeg', quality);
+      return { dataUrl: dataUrl, base64: dataUrl.split(',')[1], mime: 'image/jpeg', w: w, h: h };
+    } finally {
+      loaded.free();
+    }
+  }
+
+  function buildPrompt(opts) {
+    var lines = ['다음 입주 사전점검 사진을 분석하고 JSON으로만 답하세요.'];
+    var meta = [opts.space && ('공간:' + opts.space), opts.part && ('위치:' + opts.part), opts.kind && ('종류:' + opts.kind)].filter(Boolean);
+    if (meta.length) lines.push('선택 정보: ' + meta.join(', '));
+    if (opts.note) lines.push('사용자 메모: ' + String(opts.note).trim());
+    if (Array.isArray(opts.images) && opts.images.length > 1) lines.push('사진 2장 첨부됨(첫 번째 근접 사진 기준으로 box 좌표 지정).');
+    if (Array.isArray(opts.cases) && opts.cases.length) {
+      lines.push('사례 목록(id|kind|verdict|name):');
+      var list = opts.cases.slice(0, 120);
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        lines.push([c.id || '', c.kind || '', c.verdict || '', c.name || ''].join('|'));
+      }
+    }
+    return lines.join('\n');
+  }
+
+  // 사용자 취소와 90초 타임아웃 결합
+  function linkSignals(userSignal, ms) {
+    var ctrl = new AbortController();
+    var timedOut = false;
+    var timer = setTimeout(function () { timedOut = true; ctrl.abort(); }, ms);
+    function onUserAbort() { ctrl.abort(); }
+    if (userSignal) {
+      if (userSignal.aborted) { clearTimeout(timer); ctrl.abort(); }
+      else userSignal.addEventListener('abort', onUserAbort, { once: true });
+    }
+    return {
+      signal: ctrl.signal,
+      isTimeout: function () { return timedOut && !(userSignal && userSignal.aborted); },
+      cleanup: function () {
+        clearTimeout(timer);
+        if (userSignal) userSignal.removeEventListener('abort', onUserAbort);
+      }
+    };
+  }
+
+  function delay(ms, userSignal) {
+    return new Promise(function (resolve, reject) {
+      if (userSignal && userSignal.aborted) return reject(new Error('취소했어요'));
+      var t = setTimeout(function () {
+        if (userSignal) userSignal.removeEventListener('abort', onAbort);
+        resolve();
+      }, ms);
+      function onAbort() { clearTimeout(t); reject(new Error('취소했어요')); }
+      if (userSignal) userSignal.addEventListener('abort', onAbort, { once: true });
+    });
+  }
+
+  function parseResponse(json, model) {
+    var parts = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts;
+    if (!Array.isArray(parts)) return null;
+    var raw = parts.filter(function (p) { return p && !p.thought && typeof p.text === 'string'; }).map(function (p) { return p.text; }).join('').trim();
+    if (!raw) return null;
+    var parsed;
+    try { parsed = JSON.parse(raw); }
+    catch (_) {
+      var cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      try { parsed = JSON.parse(cleaned); } catch (__) { return null; }
+    }
+    if (!parsed || typeof parsed !== 'object') return null;
+
+    var findings = Array.isArray(parsed.findings) ? parsed.findings.map(function (f) {
+      var b = Array.isArray(f && f.box) && f.box.length === 4 ? f.box : [0, 0, 0, 0];
+      var ymin = Math.round(clamp(b[0], 0, 1000)), xmin = Math.round(clamp(b[1], 0, 1000));
+      var ymax = Math.round(clamp(b[2], 0, 1000)), xmax = Math.round(clamp(b[3], 0, 1000));
+      if (ymin > ymax) { var ty = ymin; ymin = ymax; ymax = ty; }
+      if (xmin > xmax) { var tx = xmin; xmin = xmax; xmax = tx; }
+      return {
+        label: String((f && f.label) || '의심 부위').slice(0, 30),
+        box: [ymin, xmin, ymax, xmax],
+        why: String((f && f.why) || ''),
+        caseId: String((f && f.caseId) || '')
+      };
+    }) : [];
+
+    return {
+      verdict: VERDICTS.indexOf(parsed.verdict) >= 0 ? parsed.verdict : '확인필요',
+      confidence: Math.round(clamp(parsed.confidence, 0, 100)),
+      summary: (function (s) { return s.length > 44 ? s.slice(0, 43) + '…' : s; })(String(parsed.summary || '현장 확인이 필요해요.')),
+      findings: findings,
+      howToCheck: String(parsed.howToCheck || ''),
+      photoTip: String(parsed.photoTip || ''),
+      kindGuess: String(parsed.kindGuess || ''),
+      model: model
+    };
+  }
+
+  async function callModel(model, apiKey, bodyStr, userSignal, onStatus) {
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+    // 느린 정밀 모델은 시간 여유를 더 줌
+    var limitMs = /hydrogen|pro/i.test(model) ? 150000 : 60000;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      if (userSignal && userSignal.aborted) throw new Error('취소했어요');
+      var linked = linkSignals(userSignal, limitMs);
+      try {
+        var res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: bodyStr,
+          signal: linked.signal
+        });
+        if (res.ok) {
+          var data = await res.json();
+          var parsed = parseResponse(data, model);
+          if (parsed) return { ok: true, result: parsed };
+          return { ok: false, reason: 'parse' };
+        }
+        if (res.status === 400) {
+          // 잘못된 키도 400으로 온다. 그 외 400(모델이 옵션 미지원 등)은 다음 모델로
+          var msg400 = '';
+          try { msg400 = ((await res.json()).error || {}).message || ''; } catch (_) {}
+          if (/api key/i.test(msg400)) throw new Error('API 키가 올바르지 않아요. 설정에서 키를 다시 붙여 넣어 주세요.');
+          return { ok: false, reason: '400' };
+        }
+        if (res.status === 401 || res.status === 403) throw new Error('API 키가 틀렸거나 사용 권한이 없어요.');
+        if (res.status === 404) return { ok: false, reason: '404' };
+        if (res.status === 429) return { ok: false, reason: '429' };
+        if (res.status >= 500) {
+          if (attempt === 0) {
+            if (onStatus) onStatus('서버가 혼잡해 다시 시도 중이에요 (' + model + ')...');
+            await delay(1200, userSignal);
+            continue;
+          }
+          return { ok: false, reason: '5xx' };
+        }
+        throw new Error('분석 요청 중 오류가 발생했어요 (코드 ' + res.status + ').');
+      } catch (err) {
+        if (userSignal && userSignal.aborted) throw new Error('취소했어요');
+        if (linked.isTimeout()) return { ok: false, reason: 'timeout' };
+        if (err && err.name === 'TypeError') throw new Error('인터넷 연결을 확인해 주세요.');
+        throw err;
+      } finally {
+        linked.cleanup();
+      }
+    }
+    return { ok: false, reason: '5xx' };
+  }
+
+  async function analyze(opts) {
+    if (!opts || !opts.apiKey || !String(opts.apiKey).trim()) throw new Error('설정에서 Gemini API 키를 입력해 주세요.');
+    if (!Array.isArray(opts.images) || !opts.images.length) throw new Error('분석할 사진이 없어요.');
+    if (opts.signal && opts.signal.aborted) throw new Error('취소했어요');
+
+    var models = Array.isArray(opts.models) && opts.models.length ? opts.models : ['gemini-2.5-flash'];
+    var parts = [{ text: buildPrompt(opts) }];
+    for (var i = 0; i < Math.min(2, opts.images.length); i++) {
+      var img = opts.images[i];
+      parts.push({ inlineData: { mimeType: img.mime || 'image/jpeg', data: img.base64 } });
+    }
+    var bodyStr = JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: [{ role: 'user', parts: parts }],
+      generationConfig: { responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA, temperature: 0.2 }
+    });
+
+    var lastReason = '';
+    for (var m = 0; m < models.length; m++) {
+      var model = models[m];
+      if (opts.onStatus) opts.onStatus('AI가 사진을 살피고 있어요 (' + model + ')...');
+      var out = await callModel(model, String(opts.apiKey).trim(), bodyStr, opts.signal, opts.onStatus);
+      if (out.ok) return out.result;
+      // 실패 이유는 중요한 것을 남김: 한도 초과 > 시간 초과 > 혼잡 > 나머지
+      var rank = { '429': 4, 'timeout': 3, '5xx': 2, '400': 1, 'parse': 1, '404': 0 };
+      if (!lastReason || (rank[out.reason] || 0) > (rank[lastReason] || 0)) lastReason = out.reason;
+    }
+
+    if (lastReason === '429') throw new Error('무료 사용 한도를 초과했어요. 잠시 후 다시 시도해 주세요.');
+    if (lastReason === '404') throw new Error('사용할 수 있는 AI 모델을 찾지 못했어요. 모델 설정을 확인해 주세요.');
+    if (lastReason === 'timeout') throw new Error('응답 시간이 너무 오래 걸려요. 잠시 후 다시 시도해 주세요.');
+    if (lastReason === '5xx') throw new Error('AI 서버가 혼잡해요. 잠시 후 다시 시도해 주세요.');
+    if (lastReason === '400') throw new Error('AI가 요청을 받지 못했어요. 설정에서 다른 모델로 바꿔 보세요.');
+    throw new Error('AI 응답을 해석하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  }
+
+  global.Vision = { resizeImage: resizeImage, analyze: analyze };
+})(window);
+</script>
+<script>
+"use strict";
+const CASES = window.CASES || [], BASIS = window.BASIS || {};
+const SPACES = ["현관","거실","주방·식당","안방","침실2","침실3","드레스룸","다목적실","욕실1(공용)","욕실2(안방)","발코니(세탁)","실외기실","복도·팬트리","공용부(복도·계단)","지하주차장","단지 외부"];
+const PARTS = ["벽","바닥","천장","창문·샷시","문·문틀","가구·수납","욕실기구·수전","전기·조명","기타"];
+const KINDS = [
+  ["도배","🧻"],["바닥(마루·걸레받이)","🪵"],["타일","🔲"],["벽·천장(도장·몰딩·석고)","🎨"],
+  ["창호(창문·샷시·방충망)","🪟"],["문(현관문·방문·문틀)","🚪"],["실리콘·코킹","🧴"],["균열·콘크리트","⚡"],
+  ["누수·결로·곰팡이","💧"],["가구(주방·붙박이장·신발장)","🗄"],["전기·조명·통신","💡"],["설비(수전·배수·욕실기구·환기·난방)","🚿"]];
+const short = k => (k || "").replace(/\(.*\)/, "");
+const VTEXT = { "하자": ["🛠", "하자로 보여요", "기준상 보수를 요청할 수 있어요. 접수하세요."], "하자아님": ["👌", "하자가 아니에요", "시공 방식상 정상이거나 입주 때 해결돼요."], "확인필요": ["🔎", "직접 확인이 필요해요", "사진만으론 애매해요. 아래 방법으로 확인해 보세요."], "판단불가": ["📷", "사진으로 판단이 어려워요", "아래 요령대로 다시 찍어 주세요."] };
+const MODELS = { fast: ["gemini-3.5-flash", "gemini-4-hydrogen", "gemini-flash-lite-latest"], precise: ["gemini-4-hydrogen", "gemini-3.5-flash"] };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const S = { space: "", part: "", kind: "", photos: [null, null], marks: [null, null], note: "" };
+let lastResult = null, aborter = null;
+
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* ---------- 화면 전환 ---------- */
+// nav: "push"(기본) | "replace" | "pop"(뒤로가기에서 호출 — 기록 안 쌓음)
+function go(v, nav = "push") {
+  if (v !== "load" && aborter) aborter.abort(); // 판독 중 화면을 떠나면 판독 취소
+  for (const s of document.querySelectorAll("section")) s.hidden = s.id !== "v-" + v;
+  $("tabbar").hidden = !["home", "hist"].includes(v);
+  for (const b of $("tabbar").children) b.classList.toggle("on", b.dataset.t === v);
+  if (v === "home") renderHomeHist();
+  if (v === "hist") renderHist();
+  if (v === "form") renderForm();
+  if (nav !== "pop" && location.hash !== "#" + v) {
+    // 결과 화면은 '판독 중' 기록 자리를 대신함 → 결과에서 뒤로가면 판독 화면
+    if (nav === "replace" || v === "result" && location.hash === "#load") history.replaceState(null, "", "#" + v);
+    else history.pushState(null, "", "#" + v);
+  }
+  scrollTo(0, 0);
+}
+addEventListener("popstate", () => {
+  closeSheets(); $("marker").classList.remove("show"); mStart = null;
+  const v = location.hash.slice(1);
+  if (v === "result" && !lastResult || v === "load") go("form", "pop");
+  else go(["home", "form", "hist", "self", "result"].includes(v) ? v : "home", "pop");
+});
+
+// 하자 찾는 법: 새 창(같은 이름으로 재사용). 새 창이 막혀 같은 탭으로 가면 입력 내용을 잠시 보관
+function openGuide(id) {
+  const url = "guide.html" + (id ? "#" + encodeURIComponent(id) : "");
+  const w = window.open(url, "hajaguide");
+  if (!w) { saveDraft(); location.href = url; }
+}
+function saveDraft() { try { sessionStorage.setItem("hj_draft", JSON.stringify({ S, view: location.hash.slice(1) })); } catch { /* 용량 초과 시 사진 없이 */ try { sessionStorage.setItem("hj_draft", JSON.stringify({ S: { ...S, photos: [null, null], marks: [null, null] }, view: location.hash.slice(1) })); } catch {} } }
+function loadDraft() {
+  try { const d = JSON.parse(sessionStorage.getItem("hj_draft") || "null"); sessionStorage.removeItem("hj_draft"); if (d && d.S) { Object.assign(S, d.S); return d.view; } } catch {}
+  return null;
+}
+addEventListener("pagehide", () => { if (S.photos.some(Boolean) || S.note) saveDraft(); });
+
+/* ---------- 홈 ---------- */
+function dday() {
+  const now = new Date(), d0 = new Date(2026, 11, 12), d3 = new Date(2026, 11, 15);
+  const day = 864e5, today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (today < d0) return `천안 일봉공원 2BL 사전방문 <b>D-${Math.round((d0 - today) / day)}</b> · 12.12(토)~14(월)`;
+  if (today < d3) return `지금은 우리 아파트 <b>사전방문 진행중</b> · ${Math.round((today - d0) / day) + 1}일차`;
+  return "사전방문 이후에도 하자 판단 참고용으로 쓸 수 있어요";
+}
+
+/* ---------- 폼 ---------- */
+function renderForm() {
+  const set = (id, v, ph) => { const e = $(id); e.textContent = v || ph; e.classList.toggle("empty", !v); };
+  set("valSpace", S.space, "선택"); set("valPart", S.part, "선택"); set("valKind", short(S.kind), "모르면 비워 두세요");
+  $("photos").innerHTML = ["가까이서 1장", "멀리서 1장"].map((lab, i) => {
+    const p = S.photos[i], m = S.marks[i];
+    if (!p) return `<button class="ph" onclick="pickPhoto(${i})"><span class="cam">📷</span>${lab}</button>`;
+    const r = m ? `<div class="rect" style="top:${m[0] / 10}%;left:${m[1] / 10}%;height:${(m[2] - m[0]) / 10}%;width:${(m[3] - m[1]) / 10}%"></div>` : "";
+    return `<div class="ph" onclick="markOpen(${i})"><img src="${p.dataUrl}" alt="${lab}">${r}<button class="x" onclick="event.stopPropagation();delPhoto(${i})" aria-label="삭제">✕</button><span class="mk">${m ? "표시됨 · 다시" : "✏ 부분 표시"}</span></div>`;
+  }).join("");
+  $("note").value = S.note;
+}
+$("note") && document.addEventListener("input", e => { if (e.target.id === "note") S.note = e.target.value; });
+function resetForm() { Object.assign(S, { space: "", part: "", kind: "", photos: [null, null], marks: [null, null], note: "" }); renderForm(); }
+
+let pickIdx = 0;
+function pickPhoto(i) { pickIdx = i; $("fileIn").value = ""; $("fileIn").click(); }
+$("fileIn").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { S.photos[pickIdx] = await Vision.resizeImage(f, 1280, 0.85); S.marks[pickIdx] = null; renderForm(); }
+  catch (err) { toast(err.message || "사진을 불러오지 못했어요"); }
+});
+function delPhoto(i) { S.photos[i] = null; S.marks[i] = null; renderForm(); }
+
+/* 선택 시트 */
+function openPick(kind) {
+  const cfg = {
+    space: ["공간 선택", "점검한 곳을 골라 주세요", SPACES],
+    part: ["위치 선택", "공간 안의 어느 부분인가요?", PARTS],
+    kind: ["종류 선택", "모르겠으면 '모르겠어요'를 누르세요. AI가 추정해요.", null]
+  }[kind];
+  $("pickTitle").textContent = cfg[0]; $("pickSub").textContent = cfg[1];
+  if (kind === "kind") {
+    $("pickBody").innerHTML = `<div class="grid3">${KINDS.map(([k, ic]) => `<button class="kindbtn ${S.kind === k ? "on" : ""}" data-v="${esc(k)}"><i>${ic}</i>${esc(short(k))}</button>`).join("")}<button class="kindbtn ${!S.kind ? "on" : ""}" data-v=""><i>❓</i>모르겠어요</button></div>`;
+  } else {
+    $("pickBody").innerHTML = `<div class="grid3">${cfg[2].map(v => `<button class="chip ${S[kind] === v ? "on" : ""}" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div>`;
+  }
+  $("pickBody").onclick = e => {
+    const b = e.target.closest("[data-v]"); if (!b) return;
+    S[kind] = S[kind] === b.dataset.v && kind !== "kind" ? "" : b.dataset.v;
+    for (const x of $("pickBody").querySelectorAll("[data-v]")) x.classList.toggle("on", x.dataset.v === S[kind]);
+    renderForm();
+    if (kind !== "space") setTimeout(closeSheets, 180);
+  };
+  showSheet("pickSheet");
+}
+function showSheet(id) { $("dim").classList.add("show"); $(id).classList.add("show"); }
+function closeSheets() { $("dim").classList.remove("show"); for (const s of document.querySelectorAll(".sheet")) s.classList.remove("show"); }
+
+/* 설정 */
+/* 키는 이 탭에서만 기억(sessionStorage): 같은 주소의 다른 앱이 읽지 못하게. 예전 방식으로 남은 키는 지움 */
+try { localStorage.removeItem("hj_key"); } catch {}
+const getKey = () => sessionStorage.getItem("hj_key") || "";
+const getModel = () => localStorage.getItem("hj_model") || "fast";
+function openSettings() { $("keyIn").value = getKey(); setModel(getModel(), true); showSheet("setSheet"); }
+function setModel(m, quiet) { if (!quiet) localStorage.setItem("hj_model", m); for (const b of document.querySelectorAll("[data-m]")) b.classList.toggle("on", b.dataset.m === (quiet ? m : getModel())); }
+function saveKey() {
+  const k = $("keyIn").value.trim();
+  if (k && !/^AIza[\w-]{20,}$/.test(k)) { toast("키 모양이 이상해요. AIza로 시작하는지 확인해 주세요"); return; }
+  if (k) sessionStorage.setItem("hj_key", k); else sessionStorage.removeItem("hj_key");
+  closeSheets(); toast(k ? "저장했어요. 이 창을 닫기 전까지 AI 판독을 쓸 수 있어요" : "키를 지웠어요");
+}
+function delKey() { sessionStorage.removeItem("hj_key"); $("keyIn").value = ""; toast("키를 지웠어요"); }
+
+/* ---------- 점검 부분 표시 ---------- */
+let mIdx = 0, mRect = null, mStart = null;
+function markOpen(i) { mIdx = i; mRect = S.marks[i] ? S.marks[i].slice() : null; $("mImg").src = S.photos[i].dataUrl; drawMark(); $("marker").classList.add("show"); }
+function drawMark() { const r = $("mRect"); if (!mRect) { r.hidden = true; return; } r.hidden = false; Object.assign(r.style, { top: mRect[0] / 10 + "%", left: mRect[1] / 10 + "%", height: (mRect[2] - mRect[0]) / 10 + "%", width: (mRect[3] - mRect[1]) / 10 + "%" }); }
+function markClear() { mRect = null; drawMark(); }
+function markClose(ok) { if (ok) S.marks[mIdx] = mRect && (mRect[2] - mRect[0] > 15 && mRect[3] - mRect[1] > 15) ? mRect : null; $("marker").classList.remove("show"); renderForm(); }
+(() => {
+  const st = $("mStage");
+  const pos = e => { const b = $("mImg").getBoundingClientRect(); return [Math.max(0, Math.min(1000, (e.clientY - b.top) / b.height * 1000)), Math.max(0, Math.min(1000, (e.clientX - b.left) / b.width * 1000))]; };
+  st.addEventListener("pointerdown", e => { mStart = pos(e); mRect = [...mStart, ...mStart]; st.setPointerCapture(e.pointerId); drawMark(); });
+  st.addEventListener("pointermove", e => { if (!mStart) return; const p = pos(e); mRect = [Math.min(mStart[0], p[0]), Math.min(mStart[1], p[1]), Math.max(mStart[0], p[0]), Math.max(mStart[1], p[1])]; drawMark(); });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) st.addEventListener(ev, () => { mStart = null; });
+})();
+// 표시한 네모를 사진에 그려서 AI로 보냄
+function burnMark(p, m) {
+  if (!m) return { base64: p.base64, mime: p.mime };
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = p.w; c.height = p.h;
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+      g.strokeStyle = "#FF0000"; g.lineWidth = Math.max(4, p.w / 200);
+      g.strokeRect(m[1] / 1000 * p.w, m[0] / 1000 * p.h, (m[3] - m[1]) / 1000 * p.w, (m[2] - m[0]) / 1000 * p.h);
+      res({ base64: c.toDataURL("image/jpeg", .85).split(",")[1], mime: "image/jpeg" });
+    };
+    img.src = p.dataUrl;
+  });
+}
+
+/* ---------- 판독 ---------- */
+const LOAD_TIPS = ["벽·바닥 하자는 휴대폰 손전등을 벽면과 나란히 비추면(측광) 잘 보여요.", "타일 들뜸은 사진으로 안 보여요. 동전이나 고무망치로 두드려 '통통' 빈 소리를 들어 보세요.", "균열은 신용카드(약 0.8mm)나 명함을 대 보고 찍으면 폭을 가늠할 수 있어요.", "보양 비닐이 붙어 있는 곳의 흠집은 비닐을 살짝 들춰 확인하세요.", "같은 공간·같은 종류의 하자는 사진 여러 장을 한 번에 등록하면 접수가 빨라요."];
+async function runJudge() {
+  const photos = S.photos.filter(Boolean);
+  if (!photos.length) { toast("사진을 1장 이상 올려 주세요"); return; }
+  if (!getKey()) { toast("AI 키가 없어 사례 보고 직접 고르기로 갈게요"); openSelf(); return; }
+  go("load");
+  $("loadTip").innerHTML = "💡 " + LOAD_TIPS[Math.floor(Math.random() * LOAD_TIPS.length)];
+  $("loadMsg").textContent = getModel() === "precise" ? "정밀 판독은 30초~2분 걸려요." : "보통 5~40초 걸려요.";
+  aborter = new AbortController();
+  try {
+    const imgs = [];
+    for (let i = 0; i < 2; i++) if (S.photos[i]) imgs.push(await burnMark(S.photos[i], S.marks[i]));
+    const r = await Vision.analyze({
+      apiKey: getKey(), models: MODELS[getModel()], images: imgs, space: S.space, part: S.part, kind: S.kind, note: S.note,
+      cases: CASES.map(c => ({ id: c.id, kind: c.kind, verdict: c.verdict, name: c.name })), signal: aborter.signal,
+      onStatus: m => { $("loadMsg").textContent = m; }
+    });
+    // 박스 기준 사진 = 첫 번째로 올린 사진
+    r.photoIdx = S.photos[0] ? 0 : 1;
+    showResult(r, "ai");
+  } catch (err) {
+    go("form");
+    toast(err.message || "판독에 실패했어요");
+    if (!/취소/.test(err.message || "")) setTimeout(() => { if (confirm((err.message || "판독 실패") + "\n\n사례를 보고 직접 고르시겠어요?")) openSelf(); }, 300);
+  } finally { aborter = null; }
+}
+function cancelJudge() { if (aborter) aborter.abort(); }
+
+/* 직접 고르기 (AI 없이) */
+let selfKind = "";
+function openSelf() {
+  selfKind = S.kind || "";
+  $("selfHelp").innerHTML = getKey() ? "사진과 가장 비슷한 사례를 누르면 그 사례 기준으로 판정해 드려요." :
+    `사진과 가장 비슷한 사례를 누르세요. 그 사례 기준으로 판정해 드려요. <br><span class="small">AI 자동 판독을 쓰려면 <button onclick="openSettings()">⚙ 설정</button>에서 무료 키를 넣으세요.</span>`;
+  renderSelf(); go("self");
+}
+function renderSelf() {
+  const kinds = [["", "전체"], ["하자아님", "하자아님만"], ...KINDS.map(([k]) => [k, short(k)])];
+  $("selfKinds").innerHTML = kinds.map(([k, l]) => `<button class="chip ${selfKind === k ? "on" : ""}" style="flex:0 0 auto" data-k="${esc(k)}">${esc(l)}</button>`).join("");
+  const list = CASES.filter(c => !selfKind || (selfKind === "하자아님" ? c.verdict === "하자아님" : c.kind === selfKind));
+  $("selfList").innerHTML = list.length ? list.map(c => `<button class="case" data-pick="${esc(c.id)}"><div class="h"><b>${esc(c.name)}</b><span class="badge v-${esc(c.verdict)}">${esc(c.verdict)}</span></div><p>${esc(c.looks)}</p></button>`).join("") : `<div class="empty">이 종류의 사례가 아직 없어요.</div>`;
+}
+function pickCase(id) {
+  const c = CASES.find(x => x.id === id); if (!c) return;
+  showResult({ verdict: c.verdict, summary: c.name, findings: [], howToCheck: c.check, photoTip: "", caseId: c.id, photoIdx: S.photos[0] ? 0 : S.photos[1] ? 1 : -1 }, "self");
+}
+
+/* ---------- 결과 ---------- */
+function similarCases(r) {
+  const ids = [r.caseId, ...(r.findings || []).map(f => f.caseId)].filter(Boolean);
+  const out = [];
+  for (const id of ids) { const c = CASES.find(x => x.id === id); if (c && !out.includes(c)) out.push(c); }
+  const k = S.kind || CASES.find(x => short(x.kind) === short(r.kindGuess))?.kind;
+  if (out.length < 3 && k) for (const c of CASES) { if (out.length >= 3) break; if (c.kind === k && !out.includes(c)) out.push(c); }
+  return out.slice(0, 3);
+}
+function claimText(r) {
+  const where = [S.space, S.part].filter(Boolean).join(" ");
+  const what = (S.note || "").trim() || r.summary || "";
+  return `${where ? where + " - " : ""}${what.replace(/[.。]\s*$/, "")}. 확인 후 보수 부탁드립니다.`;
+}
+function showResult(r, mode) {
+  lastResult = r;
+  let [ic, title, desc] = VTEXT[r.verdict] || VTEXT["확인필요"];
+  if (mode === "ai" && r.verdict === "하자아님") { title = "하자 아닐 가능성이 높아요"; desc = "AI 판단이에요. 애매하면 접수하세요."; }
+  const sims = similarCases(r), main = sims[0];
+  const p = r.photoIdx >= 0 ? S.photos[r.photoIdx] : null;
+  const boxes = mode === "ai" && p ? (r.findings || []).filter(f => f.box[2] - f.box[0] > 5 && f.box[3] - f.box[1] > 5).map(f =>
+    `<div class="fb" style="top:${f.box[0] / 10}%;left:${f.box[1] / 10}%;height:${(f.box[2] - f.box[0]) / 10}%;width:${(f.box[3] - f.box[1]) / 10}%"><span>${esc(f.label)}</span></div>`).join("") : "";
+  const how = r.howToCheck || main?.check || "";
+  const basisCodes = mode === "self" ? (main?.basis || []) : [];
+  let h = `<div class="verdict vd-${esc(r.verdict)}"><div class="ic">${ic}</div><h2>${title}</h2><p>${esc(r.summary || desc)}</p>`;
+  if (mode === "ai") h += `<div class="conf">AI 자체 추정 <span class="bar"><i style="width:${r.confidence | 0}%"></i></span>${r.confidence | 0}%</div>`;
+  else h += `<div class="conf">내가 고른 사례 기준 판정</div>`;
+  h += `</div>`;
+  if (p) h += `<div class="shot"><img src="${p.dataUrl}" alt="올린 사진">${boxes}</div>`;
+  if (mode === "ai" && r.findings?.length) h += `<div class="blk"><h3>🔎 AI가 본 부분</h3>${r.findings.map(f => `<div class="find"><b>${esc(f.label)}</b><span>${esc(f.why)}</span></div>`).join("")}</div>`;
+  if (mode === "self" && main) h += `<div class="blk"><h3>❓ 왜 그런가요</h3><p>${esc(main.why)}</p></div>`;
+  if (how) h += `<div class="blk"><h3>✋ 이렇게 직접 확인해 보세요</h3><p>${esc(how)}</p></div>`;
+  const tip = r.photoTip || (r.verdict !== "하자아님" ? main?.photo : "");
+  if (tip) h += `<div class="blk"><h3>📷 사진 찍는 요령</h3><p>${esc(tip)}</p></div>`;
+  if (basisCodes.length) h += `<div class="blk"><h3>📘 근거</h3>${basisCodes.map(b => BASIS[b] ? `<div class="basis"><b>${esc(BASIS[b].name)}</b><br>${esc(BASIS[b].text)}</div>` : "").join("")}</div>`;
+  if (r.verdict !== "판단불가") {
+    if (r.verdict === "하자아님") h += `<p class="small" style="margin:18px 20px 0">그래도 걱정되면 아래 문장으로 접수해 현장 담당자 판단을 받으세요.</p>`;
+    h += `<div class="blk"><h3>📝 채들 앱 접수 문장</h3><textarea id="claim">${esc(claimText(r))}</textarea>
+      <button class="btn" style="margin-top:8px" onclick="copyClaim()">문장 복사하기</button>
+      <p class="small" style="margin:6px 0 0">호반 채들 앱 → A/S 등록하기 → 공간·위치·종류 선택 → 사진 → 내용입력에 붙여 넣으세요.</p></div>`;
+  }
+  if (sims.length) h += `<div class="blk"><h3>📚 비슷한 사례</h3>${sims.map(c => `<button class="case" data-guide="${esc(c.id)}"><div class="h"><b>${esc(c.name)}</b><span class="badge v-${esc(c.verdict)}">${esc(c.verdict)}</span></div><p>${esc(c.why)}</p><span class="more ext">하자 찾는 법에서 자세히 (새 창)</span></button>`).join("")}</div>`;
+  h += `<div class="blk row"><button class="btn line" onclick="openSelf()">다른 사례로 고르기</button><button class="btn gray" onclick="newJudge()">다른 곳 판독</button></div>`;
+  h += `<p class="small" style="margin:14px 20px 0">${mode === "ai" ? `AI(${esc(r.model || "")}) 판독은 참고용이에요. 틀릴 수 있어요.` : "사례 기준 참고 판정이에요."} 애매하면 접수하고 현장 담당자 판단을 받으세요.</p>`;
+  $("resBody").innerHTML = h;
+  saveHist(r, mode);
+  go("result");
+}
+// 사례 버튼은 data-*로 받아 처리(onclick 문자열에 값 넣지 않음)
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-pick]"); if (p) return pickCase(p.dataset.pick);
+  const g = e.target.closest("[data-guide]"); if (g) return openGuide(g.dataset.guide);
+  const k = e.target.closest("#selfKinds [data-k]"); if (k) { selfKind = k.dataset.k; renderSelf(); }
+});
+function copyClaim() {
+  const ta = $("claim"), t = ta.value;
+  const fallback = () => {
+    ta.focus(); ta.setSelectionRange(0, t.length);
+    let ok = false; try { ok = document.execCommand("copy"); } catch {}
+    toast(ok ? "복사했어요. 채들 앱에 붙여 넣으세요" : "글자를 길게 눌러 '전체 선택 → 복사' 해 주세요");
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(() => toast("복사했어요. 채들 앱에 붙여 넣으세요"), fallback);
+  else fallback();
+}
+function newJudge() { resetForm(); go("form"); }
+
+/* ---------- 기록 (이 기기 localStorage) ---------- */
+function thumb(p) {
+  if (!p) return Promise.resolve("");
+  return new Promise(res => { const img = new Image(); img.onload = () => { const s = 160 / Math.max(p.w, p.h), c = document.createElement("canvas"); c.width = Math.round(p.w * s); c.height = Math.round(p.h * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", .7)); }; img.onerror = () => res(""); img.src = p.dataUrl; });
+}
+const loadHist = () => { try { return JSON.parse(localStorage.getItem("hj_hist") || "[]"); } catch { return []; } };
+async function saveHist(r, mode) {
+  const h = loadHist();
+  h.unshift({ t: Date.now(), space: S.space, part: S.part, kind: short(S.kind || r.kindGuess), verdict: r.verdict, summary: r.summary, mode, th: await thumb(S.photos[r.photoIdx]) });
+  while (h.length > 40) h.pop();
+  try { localStorage.setItem("hj_hist", JSON.stringify(h)); } catch { h.length = 20; localStorage.setItem("hj_hist", JSON.stringify(h)); }
+}
+const histRow = x => `<div class="hrow">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(x.th || "") ? `<img src="${x.th}" alt="">` : `<img alt="">`}<div class="tx"><b>${esc([x.space, x.part, x.kind].filter(Boolean).join(" · ") || "위치 미선택")}</b><span class="muted">${esc(x.summary || "")}</span><br><span class="small">${new Date(x.t).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} · ${x.mode === "ai" ? "AI" : "직접"}</span></div><span class="badge v-${esc(x.verdict)}">${esc(x.verdict)}</span></div>`;
+function renderHomeHist() {
+  $("dday").innerHTML = dday();
+  const h = loadHist().slice(0, 3);
+  $("homeHist").innerHTML = h.length ? h.map(histRow).join("") : `<div class="empty" style="padding:20px 0">아직 판독한 사진이 없어요.</div>`;
+}
+function renderHist() { const h = loadHist(); $("histList").innerHTML = h.length ? h.map(histRow).join("") : `<div class="empty">아직 기록이 없어요.</div>`; }
+function clearHist() { if (confirm("판독 기록을 모두 지울까요? 되돌릴 수 없어요.")) { localStorage.removeItem("hj_hist"); renderHist(); } }
+
+{
+  const draftView = loadDraft(), h = location.hash.slice(1);
+  const start = draftView && ["form", "self"].includes(draftView) ? draftView : ["form", "hist", "self"].includes(h) ? h : "home";
+  if (start !== "home") history.replaceState(null, "", "#home"), history.pushState(null, "", "#" + start);
+  else history.replaceState(null, "", "#home");
+  go(start, "pop");
+  if (start === "self") renderSelf();
+}
+</script>
+</body>
+</html>
